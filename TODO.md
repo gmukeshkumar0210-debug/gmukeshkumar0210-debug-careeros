@@ -14,6 +14,11 @@
 - Show alternative career pathways. — `alternatives[]` rendered under "Other paths that could work".
 - Let the student tick off milestones and show a progress tracker. — tickable rows + glowing ProgressRing and "x of y" counter.
 
+## [x] PDF report export
+- Export the generated roadmap as a PDF report. — "Export PDF report" button on Roadmap; `POST /api/reports/roadmap.pdf` streams a PDFKit A4 report (`server/report.ts`, `client/src/lib/report.ts`).
+- Report covers the chosen path, why it fits (quoting answers), stream after Class 10, progress bar, every short/long-term milestone with tick marks, alternative paths, pay/growth and encouragement.
+- Handles errors inline with a retry; ₹, – and ✓ render via bundled Noto Sans; filename `CareerOS-Roadmap-<name>.pdf`.
+
 ## [x] Opportunities — matched list
 - Show relevant hackathons, competitions, scholarships, workshops and internships matched to the student's path, with eligibility and deadlines. — `career.opportunities`; validator requires hackathon + scholarship + internship; 8 items per path with eligibility and deadline windows/dates.
 - Add an "add reminder" button for each deadline, with a reminders list and remove option. — toggle button + reminders section with delete.

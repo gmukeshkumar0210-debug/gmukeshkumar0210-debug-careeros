@@ -6,7 +6,9 @@ import {
   ChevronRight,
   Clock,
   Compass,
+  Download,
   Flag,
+  Loader2,
   MessageCircle,
   PartyPopper,
   Route,
@@ -15,6 +17,7 @@ import {
 } from "lucide-react";
 import type { CareerPath, Milestone, Roadmap as RoadmapType } from "@shared/career";
 import { trpc } from "@/lib/trpc";
+import { downloadRoadmapReport } from "@/lib/report";
 import { errorMessage } from "@/lib/errors";
 import {
   flattenMilestones,
@@ -50,6 +53,8 @@ export default function Roadmap() {
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<AgentNote | null>(null);
   const [noteError, setNoteError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const requested = useRef<string | null>(null);
   const lastMilestone = useRef<Milestone | null>(null);
 
@@ -126,6 +131,26 @@ export default function Roadmap() {
       completedTitle: milestone.title,
       completedDetail: milestone.detail,
     });
+  }
+
+  async function exportPdf(target: CareerPath, plan: RoadmapType) {
+    setExporting(true);
+    setExportError(null);
+    try {
+      const doneIds = flattenMilestones(plan)
+        .filter(m => profile.completed[milestoneKey(target.id, m.id)])
+        .map(m => m.id);
+      await downloadRoadmapReport({
+        name: profile.name,
+        path: target,
+        roadmap: plan,
+        completed: doneIds,
+      });
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : "We couldn't create your PDF.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   function askAgent(question: string) {
@@ -279,7 +304,36 @@ export default function Roadmap() {
             style={{ width: `${Math.max(progress.percent, 2)}%` }}
           />
         </div>
+        <button
+          type="button"
+          onClick={() => exportPdf(path, roadmap)}
+          disabled={exporting}
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-white/95 px-4 py-2.5 text-[0.8rem] font-bold text-primary shadow-[0_10px_22px_-14px_rgba(20,16,60,0.9)] transition active:scale-[0.99] disabled:opacity-70"
+        >
+          {exporting ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Download className="h-4 w-4" />
+          )}
+          {exporting ? "Making your PDF…" : "Export PDF report"}
+        </button>
+        <p className="mt-1.5 text-center text-[0.66rem] text-white/75">
+          A printable plan with your path, milestones, progress and backups.
+        </p>
       </section>
+
+      {exportError ? (
+        <div className="mt-3 rounded-2xl border border-[#F3C9C9] bg-[#FFF5F5] px-4 py-3 text-[0.78rem] font-semibold text-[#B23A3A]">
+          {exportError}
+          <button
+            type="button"
+            onClick={() => exportPdf(path, roadmap)}
+            className="ml-2 underline underline-offset-2"
+          >
+            Try again
+          </button>
+        </div>
+      ) : null}
 
       {note ? (
         <div className="animate-pop mt-3 rounded-2xl border border-[#DCD6FF] bg-white p-4 shadow-[0_16px_34px_-22px_rgba(91,91,214,0.8)]">

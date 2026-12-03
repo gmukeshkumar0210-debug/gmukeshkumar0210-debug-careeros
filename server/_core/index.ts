@@ -5,6 +5,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { publicPlatformScript } from "./publicConfig";
 import { appRouter } from "../routers";
+import { createRoadmapReport, parseReportInput, reportFilename } from "../report";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 
@@ -17,6 +18,36 @@ async function startServer() {
   app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
   app.get("/api/platform/config.js", (_req, res) => {
     res.set("Cache-Control", "no-store").type("application/javascript").send(publicPlatformScript());
+  });
+  // PDF export of the student's roadmap (see server/report.ts)
+  app.post("/api/reports/roadmap.pdf", (req, res) => {
+    let input;
+    try {
+      input = parseReportInput(req.body);
+    } catch {
+      res.status(400).json({ error: "That report request was missing some details." });
+      return;
+    }
+
+    try {
+      const doc = createRoadmapReport(input);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="${reportFilename(input)}"`
+      );
+      res.setHeader("Cache-Control", "no-store");
+      doc.on("error", error => {
+        console.error("[report] PDF failed:", error);
+        if (!res.headersSent) res.status(500).end();
+        else res.end();
+      });
+      doc.pipe(res);
+      doc.end();
+    } catch (error) {
+      console.error("[report] PDF failed:", error);
+      if (!res.headersSent) res.status(500).json({ error: "The PDF could not be created." });
+    }
   });
   registerOAuthRoutes(app);
   // tRPC API

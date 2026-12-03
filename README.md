@@ -9,11 +9,19 @@ Four steps, one bottom navigation: **Discover → Roadmap → Opportunities → 
 | Block | What the student gets |
 | --- | --- |
 | Discover | 10 quick questions (one at a time, with a progress bar) about interests, strengths, favourite subjects and work style. Then 3 career paths — at least one emerging — each with a "why this fits you" that quotes their own answers, and the stream/course to choose after Class 10 (MPC, BiPC, MEC, CEC, HEC, diploma…). |
-| Roadmap | A step-by-step plan with qualifications, certifications and skills, split into short-term (this month) and long-term (1–5 year) milestones, plus alternative pathways. Milestones are tickable and a glowing ring tracks progress. |
+| Roadmap | A step-by-step plan with qualifications, certifications and skills, split into short-term (this month) and long-term (1–5 year) milestones, plus alternative pathways. Milestones are tickable and a glowing ring tracks progress. An **Export PDF report** button saves the whole plan — path, streams, milestones with ticks, progress bar and backups — as a printable A4 PDF. |
 | Opportunities | Hackathons, competitions, olympiads, scholarships, workshops and internships matched to the chosen path, with eligibility, deadline windows and an **Add reminder** button. |
 | My Agent | A "This Week" plan (two skills, one small project, one opportunity), a chat box that answers using the saved profile, proactive next-step suggestions after every ticked milestone, and everything stored in `localStorage` so it survives reloads. |
 
 A **Demo student** button fills a sample profile and loads the full journey instantly.
+
+## PDF report
+
+`POST /api/reports/roadmap.pdf` accepts the saved profile pieces (`name`, `path`, `roadmap`,
+`completed[]`), validates them with zod and streams a PDFKit document back with
+`Content-Disposition: attachment`, so the browser saves it as `CareerOS-Roadmap-<name>.pdf`. The report
+uses the bundled Noto Sans fonts (`server/assets/fonts`) for ₹, en dashes and ticks, marks finished
+milestones with green checkboxes, and numbers every page.
 
 ## How the AI works
 
@@ -33,7 +41,9 @@ shared/career.ts            quiz questions, demo answers, shared types
 server/career.ts            prompts, JSON schemas, validation, timeouts
 server/careerRouter.ts      tRPC endpoints + per-IP throttle
 server/demoData.ts          cached demo results (generated)
+server/report.ts            PDF report layout (PDFKit) + input validation
 client/src/lib/profile.tsx  localStorage profile store + selectors
+client/src/lib/report.ts    downloads the roadmap PDF
 client/src/pages/           Discover, Roadmap, Opportunities, Agent
 ```
 
@@ -44,4 +54,5 @@ pnpm dev      # development server on :3000
 pnpm check    # TypeScript
 pnpm build    # production build
 npx tsx server/scripts/warmDemo.ts   # regenerate demo cache
+npx tsx server/scripts/testReport.ts /tmp   # render a sample PDF to check layout
 ```
