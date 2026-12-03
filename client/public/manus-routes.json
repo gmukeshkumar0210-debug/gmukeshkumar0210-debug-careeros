@@ -1,0 +1,8 @@
+{
+  "routes": [
+    { "path": "/", "title": "Discover" },
+    { "path": "/roadmap", "title": "Roadmap" },
+    { "path": "/opportunities", "title": "Opportunities" },
+    { "path": "/agent", "title": "My Agent" }
+  ]
+}

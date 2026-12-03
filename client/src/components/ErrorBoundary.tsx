@@ -24,25 +24,23 @@ class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex items-center justify-center min-h-screen p-8 bg-background">
-          <div className="flex flex-col items-center w-full max-w-2xl p-8">
+        <div className="flex items-center justify-center min-h-screen p-6 bg-background">
+          <div className="glass-card flex flex-col items-center w-full max-w-md p-8 text-center">
             <AlertTriangle
               size={48}
               className="text-destructive mb-6 flex-shrink-0"
             />
 
-            <h2 className="text-xl mb-4">An unexpected error occurred.</h2>
-
-            <div className="p-4 w-full rounded bg-muted overflow-auto mb-6">
-              <pre className="text-sm text-muted-foreground whitespace-break-spaces">
-                {this.state.error?.stack}
-              </pre>
-            </div>
+            <h2 className="text-xl font-bold mb-2">Something went wrong on this screen.</h2>
+            <p className="text-sm text-muted-foreground mb-6">
+              Your saved answers, roadmap and reminders are safe on this device. Reloading usually
+              fixes it.
+            </p>
 
             <button
               onClick={() => window.location.reload()}
               className={cn(
-                "flex items-center gap-2 px-4 py-2 rounded-lg",
+                "flex items-center gap-2 px-5 py-3 rounded-xl font-semibold",
                 "bg-primary text-primary-foreground",
                 "hover:opacity-90 cursor-pointer"
               )}
@@ -50,6 +48,15 @@ class ErrorBoundary extends Component<Props, State> {
               <RotateCcw size={16} />
               Reload Page
             </button>
+
+            <details className="mt-6 w-full text-left">
+              <summary className="cursor-pointer text-xs text-muted-foreground">
+                Technical details
+              </summary>
+              <pre className="mt-2 max-h-40 overflow-auto rounded bg-muted p-3 text-[0.7rem] text-muted-foreground whitespace-pre-wrap">
+                {this.state.error?.message}
+              </pre>
+            </details>
           </div>
         </div>
       );
