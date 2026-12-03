@@ -40,7 +40,7 @@ const aiProcedure = publicProcedure.use(async ({ ctx, next }) => {
 const answerSchema = z.object({
   qid: z.string().max(40),
   question: z.string().max(200),
-  picks: z.array(z.string().max(120)).max(6),
+  picks: z.array(z.string().max(600)).max(6),
 });
 
 const streamSchema = z.object({
@@ -58,9 +58,7 @@ const pathSchema = z.object({
   isEmerging: z.boolean(),
   fitScore: z.number(),
   why: z.string().max(2000),
-  whyPoints: z
-    .array(z.object({ answer: z.string().max(400), link: z.string().max(600) }))
-    .max(6),
+  whyPoints: z.array(z.object({ answer: z.string().max(600), link: z.string().max(600) })).max(6),
   stream: streamSchema,
   focusSubjects: z.array(z.string().max(120)).max(8),
   skills: z.array(z.string().max(160)).max(8),
@@ -73,21 +71,9 @@ const profileSchema = z.object({
   name: z.string().max(60),
   answers: z.array(answerSchema).max(12),
   chosenPath: pathSchema.nullable(),
-  completed: z
-    .array(z.object({ id: z.string().max(120), title: z.string().max(240) }))
-    .max(200),
+  completed: z.array(z.object({ id: z.string().max(120), title: z.string().max(240) })).max(200),
   totalMilestones: z.number().max(500),
   nextMilestone: z.string().max(240),
-  reminders: z
-    .array(
-      z.object({
-        id: z.string().max(120),
-        title: z.string().max(200),
-        deadlineText: z.string().max(200),
-        addedAt: z.string().max(40),
-      })
-    )
-    .max(100),
 });
 
 const messageSchema = z.object({
@@ -99,7 +85,9 @@ const messageSchema = z.object({
 function friendly(error: unknown): TRPCError {
   const raw = error instanceof Error ? error.message : String(error);
   console.error("[career router]", raw);
-  const message = /exceeds single-call budget|insufficient credits|usage exhausted|rate limit/i.test(raw)
+  const message = /exceeds single-call budget|insufficient credits|usage exhausted|rate limit/i.test(
+    raw
+  )
     ? "Our AI mentor is a little busy right now. Please try again in a minute."
     : /timed out|timeout/i.test(raw)
       ? "Our AI mentor took too long to answer. Please tap Try again."
@@ -129,28 +117,13 @@ export const careerRouter = router({
       z.object({
         answers: z.array(answerSchema).min(1).max(12),
         path: pathSchema,
+        focus: z.string().max(40).optional(),
         demo: z.boolean().optional(),
       })
     )
     .mutation(async ({ input }) => {
       try {
-        return await career.roadmap(input.answers, input.path, input.demo);
-      } catch (error) {
-        throw friendly(error);
-      }
-    }),
-
-  opportunities: aiProcedure
-    .input(
-      z.object({
-        answers: z.array(answerSchema).min(1).max(12),
-        path: pathSchema,
-        demo: z.boolean().optional(),
-      })
-    )
-    .mutation(async ({ input }) => {
-      try {
-        return await career.opportunities(input.answers, input.path, input.demo);
+        return await career.roadmap(input.answers, input.path, input.focus, input.demo);
       } catch (error) {
         throw friendly(error);
       }
@@ -192,11 +165,7 @@ export const careerRouter = router({
     )
     .mutation(async ({ input }) => {
       try {
-        return await career.nextStep(
-          input.profile,
-          input.completedTitle,
-          input.completedDetail
-        );
+        return await career.nextStep(input.profile, input.completedTitle, input.completedDetail);
       } catch (error) {
         throw friendly(error);
       }

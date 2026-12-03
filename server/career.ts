@@ -5,12 +5,12 @@ import type {
   ChatMessage,
   DiscoveryResult,
   NextStep,
-  OpportunityResult,
   ProfileSnapshot,
   Roadmap,
   StudentAnswers,
   WeeklyPlan,
 } from "../shared/career";
+import { ROADMAP_FOCUSES } from "../shared/career";
 
 /**
  * Every recommendation in CareerOS is produced by Gemini through the platform's
@@ -62,8 +62,7 @@ Roadmap progress: ${done}/${profile.totalMilestones || "?"} milestones done${
       ? ` (completed: ${profile.completed.map(m => m.title).join("; ")})`
       : ""
   }.
-Next unfinished milestone: ${profile.nextMilestone || "none yet"}.
-Reminders saved: ${profile.reminders.length ? profile.reminders.map(r => `${r.title} (${r.deadlineText})`).join("; ") : "none"}.`;
+Next unfinished milestone: ${profile.nextMilestone || "none yet"}.`;
 }
 
 function stripJson(text: string): string {
@@ -166,11 +165,7 @@ async function generateJson<T>({
   throw new Error(`CareerOS AI could not complete this step (${lastProblem}).`);
 }
 
-async function generateText(
-  prompt: string,
-  maxTokens = 1200,
-  thinkingBudget = 512
-): Promise<string> {
+async function generateText(prompt: string, maxTokens = 1200, thinkingBudget = 512): Promise<string> {
   const result = await withTimeout(
     invokeLLM({
       model: CAREER_MODEL,
@@ -229,8 +224,10 @@ const pathSchema = obj({
 });
 
 const discoverySchema = obj({
+  headline: str,
   greeting: str,
   summary: str,
+  radar: arr(obj({ axis: str, value: num })),
   paths: arr(pathSchema),
   tip: str,
 });
@@ -239,9 +236,13 @@ const milestoneSchema = obj({
   id: str,
   title: str,
   detail: str,
-  type: { type: "string", enum: ["qualification", "certification", "skill", "project", "experience", "exam"] },
+  type: {
+    type: "string",
+    enum: ["qualification", "certification", "skill", "project", "experience", "exam"],
+  },
   duration: str,
   resource: str,
+  points: num,
 });
 
 const phaseSchema = obj({
@@ -261,40 +262,21 @@ const roadmapSchema = obj({
   encouragement: str,
 });
 
-const opportunitySchema = obj({
-  id: str,
-  title: str,
-  type: {
-    type: "string",
-    enum: ["hackathon", "competition", "scholarship", "workshop", "internship", "olympiad"],
-  },
-  organizer: str,
-  description: str,
-  eligibility: str,
-  deadline: str,
-  deadlineText: str,
-  link: str,
-  matchReason: str,
-  location: str,
-});
-
-const opportunitiesSchema = obj({
-  intro: str,
-  items: arr(opportunitySchema),
-});
-
 const weeklySchema = obj({
-  focus: str,
-  skills: arr(obj({ title: str, why: str, how: str, minutes: num })),
-  project: obj({
-    title: str,
-    goal: str,
-    steps: arr(str),
-    timeNeeded: str,
-    share: str,
-  }),
-  opportunity: obj({ title: str, why: str, action: str, deadline: str }),
-  encouragement: str,
+  theme: str,
+  motivation: str,
+  tasks: arr(
+    obj({
+      id: str,
+      kind: { type: "string", enum: ["learn", "project", "opportunity"] },
+      title: str,
+      why: str,
+      action: str,
+      minutes: num,
+    })
+  ),
+  projectStep: obj({ title: str, detail: str, share: str }),
+  nextAfterDone: str,
 });
 
 const nextStepSchema = obj({
@@ -314,6 +296,14 @@ function isDiscovery(value: unknown): value is DiscoveryResult {
   if (!isRecord(value) || !Array.isArray(value.paths)) return false;
   if (value.paths.length < 3) return false;
   if (typeof value.summary !== "string" || !value.summary.trim()) return false;
+  if (!Array.isArray(value.radar) || value.radar.length < 5) return false;
+  if (
+    !value.radar.every(
+      axis => isRecord(axis) && typeof axis.axis === "string" && typeof axis.value === "number"
+    )
+  ) {
+    return false;
+  }
   return value.paths.slice(0, 3).every(path => {
     if (!isRecord(path)) return false;
     return (
@@ -350,7 +340,8 @@ function isRoadmap(value: unknown): value is Roadmap {
             isRecord(m) &&
             typeof m.title === "string" &&
             typeof m.detail === "string" &&
-            typeof m.duration === "string"
+            typeof m.duration === "string" &&
+            typeof m.points === "number"
         )
     )
   ) {
@@ -365,39 +356,29 @@ function isRoadmap(value: unknown): value is Roadmap {
   return totalMilestones >= 6 && hasShort && hasLong && Array.isArray(value.alternatives);
 }
 
-function isOpportunities(value: unknown): value is OpportunityResult {
-  if (!isRecord(value) || !Array.isArray(value.items) || value.items.length < 6) return false;
+function isWeekly(value: unknown): value is WeeklyPlan {
+  if (!isRecord(value)) return false;
+  if (!Array.isArray(value.tasks) || value.tasks.length < 4) return false;
+  const tasks = value.tasks.filter(isRecord);
   if (
-    !value.items.every(
-      item => isRecord(item) && typeof item.title === "string" && typeof item.deadlineText === "string"
+    !tasks.every(
+      task =>
+        typeof task.title === "string" &&
+        typeof task.why === "string" &&
+        typeof task.action === "string" &&
+        (task.kind === "learn" || task.kind === "project" || task.kind === "opportunity")
     )
   ) {
     return false;
   }
-  const types = new Set(value.items.map(item => (isRecord(item) ? item.type : "")));
-  return types.has("scholarship") && types.has("internship") && types.has("hackathon");
-}
-
-function isWeekly(value: unknown): value is WeeklyPlan {
-  if (!isRecord(value)) return false;
+  const learn = tasks.filter(t => t.kind === "learn").length;
   return (
-    Array.isArray(value.skills) &&
-    value.skills.length >= 2 &&
-    value.skills.every(
-      skill =>
-        isRecord(skill) &&
-        typeof skill.title === "string" &&
-        typeof skill.why === "string" &&
-        typeof skill.how === "string"
-    ) &&
-    isRecord(value.project) &&
-    typeof value.project.title === "string" &&
-    typeof value.project.goal === "string" &&
-    Array.isArray(value.project.steps) &&
-    value.project.steps.every(step => typeof step === "string") &&
-    isRecord(value.opportunity) &&
-    typeof value.opportunity.title === "string" &&
-    typeof value.opportunity.action === "string"
+    learn >= 2 &&
+    tasks.some(t => t.kind === "project") &&
+    tasks.some(t => t.kind === "opportunity") &&
+    isRecord(value.projectStep) &&
+    typeof value.projectStep.title === "string" &&
+    typeof value.projectStep.detail === "string"
   );
 }
 
@@ -414,6 +395,26 @@ function isNextStep(value: unknown): value is NextStep {
 // Public API
 // ---------------------------------------------------------------------------
 
+const RADAR_AXES = ["Logic & Maths", "Creativity", "Technology", "People", "Hands-on", "Impact"];
+
+function normaliseRadar(radar: { axis: string; value: number }[]) {
+  const cleaned = radar
+    .filter(axis => axis && typeof axis.axis === "string" && Number.isFinite(axis.value))
+    .slice(0, 6)
+    .map(axis => ({
+      axis: axis.axis.trim().slice(0, 24) || "Curiosity",
+      value: Math.min(100, Math.max(15, Math.round(axis.value))),
+    }));
+  // The chart always needs six balanced spokes, even if Gemini returns fewer.
+  for (const axis of RADAR_AXES) {
+    if (cleaned.length >= 6) break;
+    if (!cleaned.some(item => item.axis.toLowerCase() === axis.toLowerCase())) {
+      cleaned.push({ axis, value: 50 });
+    }
+  }
+  return cleaned.slice(0, 6);
+}
+
 export async function discover(
   name: string,
   answers: StudentAnswers,
@@ -428,7 +429,11 @@ ${answerLines(answers)}
 Suggest exactly 3 career paths that genuinely fit these answers. At least ONE must be an emerging / new-age career (for example AI or data roles, cybersecurity, drone or EV technician, AR/VR or game design, UX design, space tech, robotics, climate or sustainability roles, health informatics, sports analytics). At least one should be reachable through a non-MPC stream, and the three should feel different from each other, not three versions of the same job.
 
 Rules:
-- whyPoints: 2-3 items. Each "answer" must copy ONE of the student's answers word for word (a single option, never two joined with "and"). Each "link" explains in one sentence why that answer points to this path. Do not invent answers they did not give.
+- headline: 6-10 words, warm and specific to them (e.g. "You lean creative, technical and curious").
+- greeting: one short line using their name.
+- summary: 2 sentences about what their answers reveal.
+- radar: exactly 6 items. Use these axis labels in this order: "Logic & Maths", "Creativity", "Technology", "People", "Hands-on", "Impact". value is 0-100 and must be justified by their answers (a student who says "I try to avoid maths" gets a low Logic & Maths value).
+- whyPoints: 2-3 items. Each "answer" must copy ONE of the student's answers word for word (a single option or the exact words of their open answer, never two joined with "and"). Each "link" explains in one sentence why that answer points to this path. Do not invent answers they did not give.
 - why: 2-3 warm sentences speaking directly to them ("you said...", "that's why...").
 - stream: the stream/course to choose after Class 10. name must be one of MPC, BiPC, MEC, CEC, HEC, Commerce with Applied Maths, Arts/Humanities, Polytechnic Diploma, ITI, or another clearly named route. subjects lists the actual subjects. note mentions the entrance exam or next decision in one line.
 - fitScore: integer 70-97 reflecting how strongly the answers match.
@@ -440,7 +445,7 @@ Rules:
 - focusSubjects: 2-4 school subjects to strengthen now.
 - skills: 3-4 skills to start learning this year.
 - dayInLife: one vivid sentence about a normal working day.
-- greeting: one short line using their name. summary: 2 sentences about what their answers reveal. tip: one practical line for this week.
+- tip: one practical line for this week.
 - Simple English. No markdown inside strings.`;
 
   const result = await generateJson({
@@ -452,6 +457,7 @@ Rules:
     thinkingBudget: 2048,
   });
 
+  result.radar = normaliseRadar(result.radar);
   result.paths = result.paths.slice(0, 3).map((p, i) => ({
     ...p,
     id: p.id?.trim() || `path-${i + 1}`,
@@ -470,11 +476,14 @@ function clampScore(score: number, index: number): number {
 export async function roadmap(
   answers: StudentAnswers,
   path: CareerPath,
+  focus = "balanced",
   demo = false
 ): Promise<Roadmap> {
-  if (demo && demoCache?.roadmaps[path.id]) {
+  if (demo && demoCache?.roadmaps[path.id] && focus === "balanced") {
     return demoCache.roadmaps[path.id];
   }
+
+  const focusLabel = ROADMAP_FOCUSES.find(f => f.id === focus)?.label ?? "Balanced";
 
   const prompt = `The student chose this career path:
 ${JSON.stringify({ title: path.title, stream: path.stream, skills: path.skills, why: path.why })}
@@ -482,14 +491,15 @@ ${JSON.stringify({ title: path.title, stream: path.stream, skills: path.skills, 
 Their answers:
 ${answerLines(answers)}
 
-Build a step-by-step roadmap from today (just after Class 10) to 1-5 years from now.
+Build a step-by-step roadmap from today (just after Class 10) to 1-5 years from now. Focus this version on: "${focusLabel}".
 
 Rules:
 - Exactly 4 phases in this order: "This month", "Class 11-12", "After Class 12", "Years 1-5".
 - horizon: "short" for the first phase, "long" for the last two; the Class 11-12 phase may be short or long.
-- Each phase: 3-4 milestones, each with a unique kebab-case id, a clear title, one-sentence detail, type (qualification / certification / skill / project / experience / exam), a realistic duration, and a resource naming a free or affordable place to learn (e.g. NPTEL, SWAYAM, freeCodeCamp, YouTube channel, Coursera, Khan Academy, official scheme) — no invented URLs.
-- The "This month" phase must be doable in the next 30 days and include at least one tiny project.
+- Each phase: 3-4 milestones, each with a unique kebab-case id, a clear title, one-sentence detail, type (qualification / certification / skill / project / experience / exam), a realistic duration, a resource naming a free or affordable place to learn (e.g. NPTEL, SWAYAM, freeCodeCamp, YouTube channel, Coursera, Khan Academy, official scheme) — no invented URLs, and points: XP from 10 to 50 (harder or more valuable steps give more).
+- The "This month" phase must be doable in the next 30 days and include at least one tiny starter project and the skills to start this month.
 - Include the stream/course qualification, at least one certification, and at least two skills.
+- When the focus is "More hands-on projects", add extra project milestones; "Earn sooner" favours diplomas, internships and paid work; "Best college route" favours entrance exams and colleges; "Deeper studies" favours research and higher degrees; "Build my own thing" favours entrepreneurship and portfolio steps. Keep it realistic.
 - alternatives: 2-3 related career pathways with why they also fit and the stream needed.
 - overview: 2 sentences. encouragement: one short line.
 - Simple English, no markdown inside strings.`;
@@ -503,79 +513,34 @@ Rules:
     thinkingBudget: 2048,
   });
 
-  // Guarantee stable, unique milestone ids for the progress tracker.
+  // Guarantee stable, unique milestone ids and sensible XP.
   result.phases = result.phases.map((phase, pIndex) => ({
     ...phase,
     id: phase.id || `phase-${pIndex + 1}`,
     milestones: phase.milestones.map((m, mIndex) => ({
       ...m,
       id: m.id ? `${m.id}` : `phase-${pIndex + 1}-m${mIndex + 1}`,
+      points: Math.min(50, Math.max(10, Math.round(m.points || 20))),
     })),
   }));
-  return result;
-}
-
-export async function opportunities(
-  answers: StudentAnswers,
-  path: CareerPath,
-  demo = false
-): Promise<OpportunityResult> {
-  if (demo && demoCache?.opportunities[path.id]) {
-    return demoCache.opportunities[path.id];
-  }
-
-  const today = new Date().toISOString().slice(0, 10);
-  const prompt = `Today is ${today}. The student is in India, just after Class 10, aiming for: ${path.title}.
-Their answers:
-${answerLines(answers)}
-
-List 8 real, currently running opportunities they could actually apply to in the next 12 months. You MUST include at least one of EACH type: hackathon, competition, scholarship, workshop, internship (Class 10-12 level). Use real programmes and organisers, for example IRIS National Fair, INSPIRE Awards MANAK, Atal Tinkering Marathon, Vidyarthi Vigyan Manthan, Indian Olympiads, Unstop / Devfolio / HackerEarth hackathons, Google Summer of Code's beginner resources, NMMS, Reliance Foundation, HDFC or Vidyasaarathi scholarships, ISRO YUVIKA, IISc / IIT open days, local university workshops — choose whatever genuinely matches the path. Do not invent fake organisations.
-
-Rules:
-- deadline: ISO date YYYY-MM-DD ONLY when the programme runs on a fixed annual month and you are reasonably confident of the next occurrence; prefix that date's deadlineText with "Approx.". Otherwise use an empty string.
-- deadlineText: short human phrase, always present (e.g. "Approx. 15 Jan 2027" or "Applications usually open in January; check the official site").
-- link: the official homepage if you are sure of it, otherwise an empty string.
-- eligibility: one line about who can apply (age/class/board).
-- matchReason: one line tying it to this student's answers or path.
-- location: "Online" or a city/state.
-- type: hackathon / competition / scholarship / workshop / internship / olympiad.
-- id: short kebab-case unique id. intro: one warm sentence.
-- Simple English.`;
-
-  const result = await generateJson({
-    prompt,
-    schemaName: "career_opportunities",
-    schema: opportunitiesSchema,
-    validate: isOpportunities,
-    maxTokens: 4096,
-    thinkingBudget: 1536,
-  });
-  result.items = result.items.slice(0, 10).map((item, i) => ({
-    ...item,
-    id: item.id || `opp-${i + 1}`,
-  }));
+  result.focus = focus;
   return result;
 }
 
 export async function weeklyPlan(profile: ProfileSnapshot, demo = false): Promise<WeeklyPlan> {
-  if (
-    demo &&
-    demoCache &&
-    profile.completed.length === 0 &&
-    profile.chosenPath?.id === demoCache.discovery.paths[0]?.id
-  ) {
+  if (demo && demoCache && profile.completed.length === 0 && profile.chosenPath?.id === demoCache.discovery.paths[0]?.id) {
     return demoCache.weekly;
   }
 
   const prompt = `${profileBlock(profile)}
 
-Create this week's action plan (Monday to Sunday, about 4-6 hours total).
+Create this week's action plan (about 4-6 hours total).
 Rules:
-- focus: one short line naming the week's theme, tied to their next unfinished milestone.
-- skills: exactly 2 skills to practise, each with a one-line reason, a concrete way to practise it, and minutes (20-90).
-- project: one small project they can finish this week with 3-5 numbered steps, timeNeeded, and share (where to post it).
-- opportunity: one real opportunity from their path to apply to this week, with a one-line why, the exact first action (e.g. "Create an account and fill the form"), and the deadline text.
-- encouragement: one short, genuine line using their name.
+- theme: one short line naming the week's theme, tied to their next unfinished milestone.
+- tasks: exactly 5 items — 3 with kind "learn" (a skill to practise), 1 with kind "project" (one project step they can finish this week) and 1 with kind "opportunity" (a real hackathon, competition or scholarship to explore). Each task: unique kebab-case id, short title, a one-line "why" that references their answers, path or progress, a concrete "action" (exact first thing to do), and minutes (20-120).
+- projectStep: a small project step for this week with title, detail (2 sentences) and share (where to post it).
+- motivation: one short, genuine line using their name.
+- nextAfterDone: one sentence suggesting what to do once this week's tasks are done.
 - Simple English, no markdown inside strings.`;
 
   return generateJson({
@@ -588,10 +553,7 @@ Rules:
   });
 }
 
-export async function chat(
-  profile: ProfileSnapshot,
-  messages: ChatMessage[]
-): Promise<string> {
+export async function chat(profile: ProfileSnapshot, messages: ChatMessage[]): Promise<string> {
   const history = messages
     .slice(-10)
     .map(m => `${m.role === "user" ? "STUDENT" : "MENTOR"}: ${m.content}`)
@@ -638,4 +600,3 @@ Rules:
     thinkingBudget: 512,
   });
 }
-

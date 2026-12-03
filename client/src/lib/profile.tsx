@@ -15,36 +15,35 @@ import {
   type CareerPath,
   type ChatMessage,
   type DiscoveryResult,
-  type OpportunityResult,
   type ProfileSnapshot,
-  type Reminder,
   type Roadmap,
   type WeeklyPlan,
 } from "@shared/career";
 
-export type AgentNote = {
-  id: string;
-  message: string;
-  suggestions: string[];
-  createdAt: string;
+export type WeekState = {
+  plan: WeeklyPlan;
+  weekKey: string;
+  pathId: string;
+  done: string[];
 };
 
 export type Profile = {
-  version: 1;
+  version: 2;
   name: string;
   /** quiz answers keyed by question id */
   answers: Record<string, string[]>;
   demo: boolean;
   discovery: DiscoveryResult | null;
   chosenPathId: string | null;
+  /** keyed by `${pathId}:${focus}` */
   roadmaps: Record<string, Roadmap>;
-  opportunities: Record<string, OpportunityResult>;
+  roadmapFocus: Record<string, string>;
   /** `${pathId}::${milestoneId}` */
   completed: Record<string, boolean>;
-  reminders: Reminder[];
-  weekly: { plan: WeeklyPlan; weekKey: string; pathId: string; progress?: number } | null;
+  weekly: WeekState | null;
   chat: ChatMessage[];
-  notes: AgentNote[];
+  /** ISO dates (YYYY-MM-DD) on which the student did something. */
+  activeDays: string[];
   startedAt: string;
   updatedAt: string;
 };
@@ -52,19 +51,18 @@ export type Profile = {
 export function emptyProfile(): Profile {
   const now = new Date().toISOString();
   return {
-    version: 1,
+    version: 2,
     name: "",
     answers: {},
     demo: false,
     discovery: null,
     chosenPathId: null,
     roadmaps: {},
-    opportunities: {},
+    roadmapFocus: {},
     completed: {},
-    reminders: [],
     weekly: null,
     chat: [],
-    notes: [],
+    activeDays: [],
     startedAt: now,
     updatedAt: now,
   };
@@ -76,11 +74,17 @@ function loadProfile(): Profile {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return emptyProfile();
     const parsed = JSON.parse(raw) as Partial<Profile>;
-    if (!parsed || parsed.version !== 1) return emptyProfile();
+    if (!parsed || parsed.version !== 2) return emptyProfile();
     return { ...emptyProfile(), ...parsed };
   } catch {
     return emptyProfile();
   }
+}
+
+export function todayKey(date = new Date()): string {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 type ProfileContextValue = {
@@ -88,6 +92,7 @@ type ProfileContextValue = {
   update: (recipe: (draft: Profile) => Profile) => void;
   reset: () => void;
   startDemo: () => void;
+  markActive: () => void;
   answeredCount: number;
 };
 
@@ -110,7 +115,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       if (event.key !== STORAGE_KEY || !event.newValue) return;
       try {
         const parsed = JSON.parse(event.newValue) as Partial<Profile>;
-        if (parsed?.version === 1) setProfile({ ...emptyProfile(), ...parsed });
+        if (parsed?.version === 2) setProfile({ ...emptyProfile(), ...parsed });
       } catch {
         // Ignore malformed values from another tab.
       }
@@ -125,6 +130,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     setProfile(emptyProfile());
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // ignore
+    }
   }, []);
 
   const startDemo = useCallback(() => {
@@ -137,7 +147,17 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       name: DEMO_STUDENT.name,
       answers: picks,
       demo: true,
+      activeDays: [todayKey()],
     });
+  }, []);
+
+  const markActive = useCallback(() => {
+    const day = todayKey();
+    setProfile(prev =>
+      prev.activeDays.includes(day)
+        ? prev
+        : { ...prev, activeDays: [...prev.activeDays, day], updatedAt: new Date().toISOString() }
+    );
   }, []);
 
   const answeredCount = useMemo(
@@ -146,8 +166,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ profile, update, reset, startDemo, answeredCount }),
-    [profile, update, reset, startDemo, answeredCount]
+    () => ({ profile, update, reset, startDemo, markActive, answeredCount }),
+    [profile, update, reset, startDemo, markActive, answeredCount]
   );
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
@@ -168,12 +188,13 @@ export function getChosenPath(profile: Profile): CareerPath | null {
   return profile.discovery.paths.find(p => p.id === profile.chosenPathId) ?? null;
 }
 
-export function getRoadmap(profile: Profile): Roadmap | null {
-  return profile.chosenPathId ? profile.roadmaps[profile.chosenPathId] ?? null : null;
+export function getFocus(profile: Profile): string {
+  return profile.chosenPathId ? profile.roadmapFocus[profile.chosenPathId] ?? "balanced" : "balanced";
 }
 
-export function getOpportunities(profile: Profile): OpportunityResult | null {
-  return profile.chosenPathId ? profile.opportunities[profile.chosenPathId] ?? null : null;
+export function getRoadmap(profile: Profile): Roadmap | null {
+  if (!profile.chosenPathId) return null;
+  return profile.roadmaps[`${profile.chosenPathId}:${getFocus(profile)}`] ?? null;
 }
 
 export function flattenMilestones(roadmap: Roadmap | null) {
@@ -192,19 +213,49 @@ export function getProgress(profile: Profile) {
   const milestones = flattenMilestones(roadmap);
   const pathId = profile.chosenPathId ?? "";
   const done = milestones.filter(m => profile.completed[milestoneKey(pathId, m.id)]).length;
+  const xp = milestones
+    .filter(m => profile.completed[milestoneKey(pathId, m.id)])
+    .reduce((sum, m) => sum + (m.points || 0), 0);
   return {
     total: milestones.length,
     done,
+    xp,
     percent: milestones.length ? Math.round((done / milestones.length) * 100) : 0,
   };
+}
+
+const XP_PER_LEVEL = 150;
+
+export function getLevel(xp: number) {
+  const level = Math.floor(xp / XP_PER_LEVEL) + 1;
+  const into = xp % XP_PER_LEVEL;
+  return {
+    level,
+    into,
+    need: XP_PER_LEVEL,
+    percent: Math.round((into / XP_PER_LEVEL) * 100),
+    next: XP_PER_LEVEL - into,
+  };
+}
+
+/** Consecutive active days ending today (or yesterday, so an evening streak survives midnight). */
+export function getStreak(activeDays: string[]): number {
+  if (!activeDays.length) return 0;
+  const days = new Set(activeDays);
+  const cursor = new Date();
+  if (!days.has(todayKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (days.has(todayKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
 }
 
 export function getNextMilestone(profile: Profile) {
   const roadmap = getRoadmap(profile);
   const pathId = profile.chosenPathId ?? "";
-  const next = flattenMilestones(roadmap).find(
-    m => !profile.completed[milestoneKey(pathId, m.id)]
-  );
+  const next = flattenMilestones(roadmap).find(m => !profile.completed[milestoneKey(pathId, m.id)]);
   return next ?? null;
 }
 
@@ -215,9 +266,7 @@ export function currentWeekKey(date = new Date()): string {
   const diff = (day + 6) % 7; // Monday = 0
   d.setHours(12, 0, 0, 0);
   d.setDate(d.getDate() - diff);
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const dayOfMonth = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${month}-${dayOfMonth}`;
+  return todayKey(d);
 }
 
 export function toSnapshot(profile: Profile): ProfileSnapshot {
@@ -236,6 +285,5 @@ export function toSnapshot(profile: Profile): ProfileSnapshot {
     completed,
     totalMilestones: milestones.length,
     nextMilestone: next?.title ?? "",
-    reminders: profile.reminders,
   };
 }

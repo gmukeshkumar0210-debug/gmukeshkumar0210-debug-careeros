@@ -4,20 +4,24 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { BottomNav } from "./components/BottomNav";
+import { AppShell } from "./components/AppShell";
 import { ProfileProvider } from "./lib/profile";
+import Welcome from "./pages/Welcome";
 import Discover from "./pages/Discover";
 import Roadmap from "./pages/Roadmap";
-import Opportunities from "./pages/Opportunities";
+import Week from "./pages/Week";
 import Agent from "./pages/Agent";
+import About from "./pages/About";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Discover} />
+      <Route path="/" component={Welcome} />
+      <Route path="/discover" component={Discover} />
       <Route path="/roadmap" component={Roadmap} />
-      <Route path="/opportunities" component={Opportunities} />
+      <Route path="/week" component={Week} />
       <Route path="/agent" component={Agent} />
+      <Route path="/about" component={About} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
@@ -27,17 +31,13 @@ function Router() {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="light">
+      <ThemeProvider defaultTheme="dark" switchable>
         <ProfileProvider>
           <TooltipProvider>
-            <Toaster position="top-center" />
-            <div className="relative min-h-screen">
-              <div className="starfield" aria-hidden="true" />
-              <main className="relative z-10">
-                <Router />
-              </main>
-              <BottomNav />
-            </div>
+            <Toaster position="top-center" theme="dark" />
+            <AppShell>
+              <Router />
+            </AppShell>
           </TooltipProvider>
         </ProfileProvider>
       </ThemeProvider>

@@ -1,13 +1,13 @@
 /**
  * Pre-generates the "Demo student" results with Gemini and writes them into
- * server/demoData.ts, so judges can walk the whole journey instantly.
+ * server/demoData.ts, so the whole journey can be shown instantly.
  *
  * Run: npx tsx server/scripts/warmDemo.ts
  */
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DEMO_STUDENT, buildAnswers } from "../../shared/career";
-import type { OpportunityResult, Roadmap } from "../../shared/career";
+import type { Roadmap } from "../../shared/career";
 import * as career from "../career";
 
 async function main() {
@@ -22,12 +22,10 @@ async function main() {
   console.log("   paths:", discovery.paths.map(p => p.title).join(" | "));
 
   const roadmaps: Record<string, Roadmap> = {};
-  const opportunities: Record<string, OpportunityResult> = {};
 
   for (const [index, chosen] of discovery.paths.entries()) {
-    console.log(`${index + 1}/${discovery.paths.length} roadmap + opportunities: ${chosen.title}`);
-    roadmaps[chosen.id] = await career.roadmap(answers, chosen, false);
-    opportunities[chosen.id] = await career.opportunities(answers, chosen, false);
+    console.log(`${index + 1}/${discovery.paths.length} roadmap: ${chosen.title}`);
+    roadmaps[chosen.id] = await career.roadmap(answers, chosen, "balanced", false);
   }
 
   const firstPath = discovery.paths[0];
@@ -43,7 +41,6 @@ async function main() {
       completed: [],
       totalMilestones: milestones.length,
       nextMilestone: milestones[0]?.title ?? "",
-      reminders: [],
     },
     false
   );
@@ -53,16 +50,10 @@ async function main() {
     generatedAt: new Date().toISOString(),
     discovery,
     roadmaps,
-    opportunities,
     weekly,
   };
 
-  const out = `import type {
-  DiscoveryResult,
-  OpportunityResult,
-  Roadmap,
-  WeeklyPlan,
-} from "../shared/career";
+  const out = `import type { DiscoveryResult, Roadmap, WeeklyPlan } from "../shared/career";
 
 /**
  * Pre-generated results for the built-in "Demo student".
@@ -74,7 +65,6 @@ export type DemoCache = {
   generatedAt: string;
   discovery: DiscoveryResult;
   roadmaps: Record<string, Roadmap>;
-  opportunities: Record<string, OpportunityResult>;
   weekly: WeeklyPlan;
 };
 

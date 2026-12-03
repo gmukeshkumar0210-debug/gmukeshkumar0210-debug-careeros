@@ -1,79 +1,79 @@
-import { useId } from "react";
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 type Props = {
-  percent: number;
+  value: number;
   size?: number;
   stroke?: number;
   label?: string;
   sublabel?: string;
   className?: string;
+  id?: string;
 };
 
-/** Glowing gradient progress ring — a signature element of the Starlit theme. */
+/** Gradient progress ring with a soft glow, animated on every change. */
 export function ProgressRing({
-  percent,
-  size = 108,
-  stroke = 9,
+  value,
+  size = 96,
+  stroke = 8,
   label,
   sublabel,
-  className = "",
+  className,
+  id = "ring",
 }: Props) {
-  const gradientId = useId();
-  const glowId = useId();
-  const radius = 52;
+  const safe = Math.max(0, Math.min(100, value));
+  const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const clamped = Math.min(100, Math.max(0, percent));
-  const offset = circumference - (clamped / 100) * circumference;
+  const offset = circumference - (safe / 100) * circumference;
+  const gradientId = `ring-grad-${id}`;
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center ${className}`}
+      className={cn("relative grid place-items-center", className)}
       style={{ width: size, height: size }}
-      role="img"
-      aria-label={`${label ?? "Progress"}: ${Math.round(clamped)} percent`}
+      role="progressbar"
+      aria-valuenow={Math.round(safe)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={label ?? "Progress"}
     >
-      <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
+      <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#5B5BD6" />
-            <stop offset="55%" stopColor="#7C6CF6" />
-            <stop offset="100%" stopColor="#A78BFA" />
+            <stop offset="0%" stopColor="#22D3EE" />
+            <stop offset="55%" stopColor="#8B5CF6" />
+            <stop offset="100%" stopColor="#FBBF24" />
           </linearGradient>
-          <filter id={glowId} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
         </defs>
-        <circle cx="60" cy="60" r={radius} fill="none" stroke="#ECE9FB" strokeWidth={stroke} />
         <circle
-          cx="60"
-          cy="60"
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="var(--track)"
+          strokeWidth={stroke}
+        />
+        <motion.circle
+          cx={size / 2}
+          cy={size / 2}
           r={radius}
           fill="none"
           stroke={`url(#${gradientId})`}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          filter={`url(#${glowId})`}
-          style={{ transition: "stroke-dashoffset 700ms cubic-bezier(0.22,1,0.36,1)" }}
+          initial={false}
+          animate={{ strokeDashoffset: offset }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+          style={{ filter: "drop-shadow(0 0 6px rgba(139,92,246,0.55))" }}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span
-          className="font-extrabold leading-none text-foreground"
-          style={{ fontSize: size * 0.24 }}
-        >
-          {label ?? `${Math.round(clamped)}%`}
+      <div className="absolute inset-0 grid place-items-center text-center">
+        <span className="font-display text-lg font-bold leading-none">
+          {label ?? `${Math.round(safe)}%`}
         </span>
         {sublabel ? (
-          <span
-            className="mt-1 font-semibold uppercase tracking-wider text-muted-foreground"
-            style={{ fontSize: Math.max(8, size * 0.085) }}
-          >
+          <span className="mt-1 text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-soft">
             {sublabel}
           </span>
         ) : null}

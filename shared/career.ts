@@ -15,12 +15,15 @@ export type QuizQuestion = {
   title: string;
   hint: string;
   emoji: string;
+  /** "text" renders one open question instead of tap options. */
+  type?: "text";
+  placeholder?: string;
   multi?: boolean;
   maxPicks?: number;
   options: QuizOption[];
 };
 
-/** The 10 quick questions asked one at a time. */
+/** Ten quick questions: nine taps and one "in your own words" answer. */
 export const QUIZ: QuizQuestion[] = [
   {
     id: "subjects",
@@ -50,13 +53,21 @@ export const QUIZ: QuizQuestion[] = [
     maxPicks: 3,
     options: [
       { value: "Building or repairing things", label: "Building or repairing things", emoji: "🔧" },
-      { value: "Drawing, designing or editing videos", label: "Drawing, designing or editing videos", emoji: "🖌️" },
+      {
+        value: "Drawing, designing or editing videos",
+        label: "Drawing, designing or editing videos",
+        emoji: "🖌️",
+      },
       { value: "Coding or gaming", label: "Coding or gaming", emoji: "👾" },
       { value: "Reading or writing stories", label: "Reading or writing stories", emoji: "✍️" },
       { value: "Sports or fitness", label: "Sports or fitness", emoji: "🏅" },
       { value: "Debating and quizzes", label: "Debating and quizzes", emoji: "🎤" },
       { value: "Cooking, gardening or nature", label: "Cooking, gardening or nature", emoji: "🌿" },
-      { value: "Helping people or organising events", label: "Helping people or organising events", emoji: "🤝" },
+      {
+        value: "Helping people or organising events",
+        label: "Helping people or organising events",
+        emoji: "🤝",
+      },
     ],
   },
   {
@@ -65,10 +76,22 @@ export const QUIZ: QuizQuestion[] = [
     title: "A problem shows up. What do you do first?",
     hint: "There's no wrong answer here.",
     options: [
-      { value: "Break it into steps and analyse it", label: "Break it into steps and analyse it", emoji: "🧠" },
-      { value: "Try a quick rough fix and see what happens", label: "Try a quick rough fix and see what happens", emoji: "🛠️" },
+      {
+        value: "Break it into steps and analyse it",
+        label: "Break it into steps and analyse it",
+        emoji: "🧠",
+      },
+      {
+        value: "Try a quick rough fix and see what happens",
+        label: "Try a quick rough fix and see what happens",
+        emoji: "🛠️",
+      },
       { value: "Talk it out with friends or family", label: "Talk it out with friends or family", emoji: "💬" },
-      { value: "Look up ideas and sketch a few options", label: "Look up ideas and sketch a few options", emoji: "💡" },
+      {
+        value: "Look up ideas and sketch a few options",
+        label: "Look up ideas and sketch a few options",
+        emoji: "💡",
+      },
     ],
   },
   {
@@ -77,22 +100,14 @@ export const QUIZ: QuizQuestion[] = [
     title: "How do you like to work best?",
     hint: "This is about your style, not your marks.",
     options: [
-      { value: "Hands-on — tools, machines, field work", label: "Hands-on — tools, machines, field work", emoji: "⚙️" },
+      {
+        value: "Hands-on — tools, machines, field work",
+        label: "Hands-on — tools, machines, field work",
+        emoji: "⚙️",
+      },
       { value: "Creative — ideas, design, stories", label: "Creative — ideas, design, stories", emoji: "🎨" },
       { value: "Analytical — data, patterns, logic", label: "Analytical — data, patterns, logic", emoji: "📊" },
       { value: "With people — teams, teaching, serving", label: "With people — teams, teaching, serving", emoji: "🫶" },
-    ],
-  },
-  {
-    id: "goodday",
-    emoji: "🌤️",
-    title: "Which day would feel like a really good day?",
-    hint: "Picture yourself at work ten years from now.",
-    options: [
-      { value: "Cracking a tricky puzzle all by myself", label: "Cracking a tricky puzzle all by myself", emoji: "🧩" },
-      { value: "Making something people can see and use", label: "Making something people can see and use", emoji: "🏗️" },
-      { value: "Meeting new people and helping them", label: "Meeting new people and helping them", emoji: "🤗" },
-      { value: "Running a big event from start to finish", label: "Running a big event from start to finish", emoji: "🎪" },
     ],
   },
   {
@@ -118,7 +133,11 @@ export const QUIZ: QuizQuestion[] = [
     options: [
       { value: "Watch a video, then try it", label: "Watch a video, then try it", emoji: "▶️" },
       { value: "Read and make notes", label: "Read and make notes", emoji: "📝" },
-      { value: "Jump into a project and learn by doing", label: "Jump into a project and learn by doing", emoji: "🧪" },
+      {
+        value: "Jump into a project and learn by doing",
+        label: "Jump into a project and learn by doing",
+        emoji: "🧪",
+      },
       { value: "Learn with friends", label: "Learn with friends", emoji: "👯" },
     ],
   },
@@ -140,7 +159,11 @@ export const QUIZ: QuizQuestion[] = [
     title: "Where do you hope to be in 5 years?",
     hint: "Nothing is locked in — just your current gut feeling.",
     options: [
-      { value: "Earning early with a diploma or job", label: "Earning early with a diploma or job", emoji: "💼" },
+      {
+        value: "Earning early with a diploma or job",
+        label: "Earning early with a diploma or job",
+        emoji: "💼",
+      },
       { value: "Studying in a good college", label: "Studying in a good college", emoji: "🎓" },
       { value: "Starting my own thing", label: "Starting my own thing", emoji: "🚀" },
       { value: "Studying abroad", label: "Studying abroad", emoji: "✈️" },
@@ -163,6 +186,15 @@ export const QUIZ: QuizQuestion[] = [
       { value: "Sport and movement", label: "Sport and movement", emoji: "⚽" },
     ],
   },
+  {
+    id: "dream",
+    emoji: "💭",
+    type: "text",
+    title: "In your own words — what would make you proud in 5 years?",
+    hint: "One or two lines is enough. Anything counts: a job, a skill, a business, a place you want to reach.",
+    placeholder: "e.g. I want to build apps people actually use, and earn enough to support my family.",
+    options: [],
+  },
 ];
 
 export type StudentAnswer = {
@@ -173,7 +205,7 @@ export type StudentAnswer = {
 
 export type StudentAnswers = StudentAnswer[];
 
-/** A fixed sample student so judges can see the whole journey instantly. */
+/** A fixed sample student so the whole journey can be shown in seconds. */
 export const DEMO_STUDENT = {
   name: "Ananya",
   answers: [
@@ -181,12 +213,12 @@ export const DEMO_STUDENT = {
     { qid: "fun", picks: ["Coding or gaming", "Drawing, designing or editing videos"] },
     { qid: "problem", picks: ["Look up ideas and sketch a few options"] },
     { qid: "workstyle", picks: ["Creative — ideas, design, stories"] },
-    { qid: "goodday", picks: ["Making something people can see and use"] },
     { qid: "world", picks: ["New technology and AI"] },
     { qid: "learn", picks: ["Jump into a project and learn by doing"] },
     { qid: "maths", picks: ["It's okay when explained well"] },
     { qid: "fiveyears", picks: ["Starting my own thing"] },
     { qid: "strength", picks: ["Drawing and designing"] },
+    { qid: "dream", picks: ["Design apps and games people love using, and start my own studio."] },
   ],
 } as const;
 
@@ -203,6 +235,8 @@ export type StreamOption = {
   subjects: string;
   note: string;
 };
+
+export type RadarAxis = { axis: string; value: number };
 
 export type CareerPath = {
   id: string;
@@ -223,8 +257,10 @@ export type CareerPath = {
 };
 
 export type DiscoveryResult = {
+  headline: string;
   greeting: string;
   summary: string;
+  radar: RadarAxis[];
   paths: CareerPath[];
   tip: string;
 };
@@ -244,6 +280,8 @@ export type Milestone = {
   type: MilestoneType;
   duration: string;
   resource: string;
+  /** XP awarded when ticked. */
+  points: number;
 };
 
 export type RoadmapPhase = {
@@ -261,52 +299,27 @@ export type Roadmap = {
   phases: RoadmapPhase[];
   alternatives: { title: string; why: string; stream: string }[];
   encouragement: string;
+  focus?: string;
 };
 
-export type OpportunityType =
-  | "hackathon"
-  | "competition"
-  | "scholarship"
-  | "workshop"
-  | "internship"
-  | "olympiad";
-
-export type Opportunity = {
+export type WeeklyTask = {
   id: string;
+  kind: "learn" | "project" | "opportunity";
   title: string;
-  type: OpportunityType;
-  organizer: string;
-  description: string;
-  eligibility: string;
-  deadline: string;
-  deadlineText: string;
-  link: string;
-  matchReason: string;
-  location: string;
-};
-
-export type OpportunityResult = {
-  intro: string;
-  items: Opportunity[];
+  why: string;
+  action: string;
+  minutes: number;
 };
 
 export type WeeklyPlan = {
-  focus: string;
-  skills: { title: string; why: string; how: string; minutes: number }[];
-  project: {
-    title: string;
-    goal: string;
-    steps: string[];
-    timeNeeded: string;
-    share: string;
-  };
-  opportunity: { title: string; why: string; action: string; deadline: string };
-  encouragement: string;
+  theme: string;
+  motivation: string;
+  tasks: WeeklyTask[];
+  projectStep: { title: string; detail: string; share: string };
+  nextAfterDone: string;
 };
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };
-
-export type Reminder = { id: string; title: string; deadlineText: string; addedAt: string };
 
 export type NextStep = {
   message: string;
@@ -321,7 +334,16 @@ export type ProfileSnapshot = {
   completed: { id: string; title: string }[];
   totalMilestones: number;
   nextMilestone: string;
-  reminders: Reminder[];
 };
 
-export const STORAGE_KEY = "careeros.profile.v1";
+export const STORAGE_KEY = "careeros.profile.v2";
+
+/** Focus options for "Regenerate with a different focus". */
+export const ROADMAP_FOCUSES = [
+  { id: "balanced", label: "Balanced", emoji: "⚖️" },
+  { id: "projects", label: "More hands-on projects", emoji: "🛠️" },
+  { id: "fast-job", label: "Earn sooner", emoji: "⚡" },
+  { id: "college", label: "Best college route", emoji: "🎓" },
+  { id: "research", label: "Deeper studies", emoji: "🔬" },
+  { id: "startup", label: "Build my own thing", emoji: "🚀" },
+] as const;

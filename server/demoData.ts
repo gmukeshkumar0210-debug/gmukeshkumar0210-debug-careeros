@@ -1,9 +1,4 @@
-import type {
-  DiscoveryResult,
-  OpportunityResult,
-  Roadmap,
-  WeeklyPlan,
-} from "../shared/career";
+import type { DiscoveryResult, Roadmap, WeeklyPlan } from "../shared/career";
 
 /**
  * Pre-generated results for the built-in "Demo student".
@@ -15,88 +10,70 @@ export type DemoCache = {
   generatedAt: string;
   discovery: DiscoveryResult;
   roadmaps: Record<string, Roadmap>;
-  opportunities: Record<string, OpportunityResult>;
   weekly: WeeklyPlan;
 };
 
 export const demoCache: DemoCache | null = {
   "student": "Ananya",
-  "generatedAt": "2026-12-03T13:13:14.008Z",
+  "generatedAt": "2026-12-03T14:37:09.631Z",
   "discovery": {
-    "greeting": "Hi Ananya! Welcome to your personalized career roadmap.",
-    "summary": "Your answers show a rare mix of visual artistry, tech curiosity, and an entrepreneurial spark. You learn best by building real things, which makes you a natural creator for India's digital future.",
-    "paths": [
+    "headline": "You are a creative builder driven by technology",
+    "greeting": "Hi Ananya, welcome to your career roadmap!",
+    "summary": "Your profile shows a rare and powerful blend of artistic flair and tech curiosity. You learn best by building real things and already dream of running your own creative studio.",
+    "radar": [
       {
-        "id": "ui-ux-product-designer",
-        "title": "UI/UX & Digital Product Designer",
-        "tagline": "Design mobile apps and web platforms people love to use every day.",
-        "emoji": "🎨",
-        "category": "Design",
-        "isEmerging": true,
-        "fitScore": 96,
-        "why": "You love drawing and designing, but you also want to build things people can actually touch and use. You enjoy sketching out options when solving problems, which is the exact everyday routine of a product designer.",
-        "whyPoints": [
-          {
-            "answer": "Drawing and designing",
-            "link": "UI/UX turns your visual talent into creating intuitive screens, icons, and interactive digital interfaces."
-          },
-          {
-            "answer": "Look up ideas and sketch a few options",
-            "link": "User experience design begins with wireframing and sketching rough layout ideas before building the final app."
-          },
-          {
-            "answer": "Making something people can see and use",
-            "link": "Product designers directly shape the websites and apps that millions of everyday users interact with."
-          }
-        ],
-        "stream": {
-          "name": "Arts/Humanities",
-          "subjects": "Design, Fine Arts, Psychology, Computer Applications or Multimedia",
-          "note": "Prepare for national design entrance tests like UCEED and NID DAT after Class 12."
-        },
-        "focusSubjects": [
-          "Art and Design",
-          "Computer Applications",
-          "Psychology",
-          "English"
-        ],
-        "skills": [
-          "Figma",
-          "Wireframing",
-          "User research",
-          "Visual storytelling"
-        ],
-        "dayInLife": "You sketch ideas on a tablet, turn them into clickable prototypes on Figma, and test them with real users to make an app easy to navigate.",
-        "salary": "approx. ₹6 LPA - ₹10 LPA starting out",
-        "growth": "With every Indian business moving to mobile apps and websites, skilled digital product designers are in massive demand."
+        "axis": "Logic & Maths",
+        "value": 68
       },
       {
+        "axis": "Creativity",
+        "value": 95
+      },
+      {
+        "axis": "Technology",
+        "value": 90
+      },
+      {
+        "axis": "People",
+        "value": 60
+      },
+      {
+        "axis": "Hands-on",
+        "value": 92
+      },
+      {
+        "axis": "Impact",
+        "value": 78
+      }
+    ],
+    "paths": [
+      {
         "id": "game-designer-developer",
-        "title": "Game Designer & Interactive Media Developer",
-        "tagline": "Blend coding, visuals, and story to craft playable video game worlds.",
+        "title": "Game Designer & Indie Studio Founder",
+        "tagline": "Craft interactive gaming worlds and turn your vision into an independent studio.",
         "emoji": "🎮",
-        "category": "Technology",
+        "category": "Technology & Design",
         "isEmerging": true,
-        "fitScore": 92,
-        "why": "You spend your free time coding, gaming, and editing videos. You love creative work with a tech angle, and game design gives you total freedom to bring imaginary worlds to life.",
+        "fitScore": 96,
+        "why": "You love gaming, drawing, and coding, which are the exact core ingredients of game production. You also want to launch your own studio in five years, and the gaming industry rewards hands-on creators who can build their own prototypes.",
         "whyPoints": [
           {
             "answer": "Coding or gaming",
-            "link": "Building games requires both an understanding of gamer psychology and the technical ability to script gameplay logic."
-          },
-          {
-            "answer": "Creative — ideas, design, stories",
-            "link": "Game designers spend their time imagining characters, game rules, levels, and story arcs."
+            "link": "Playing and breaking down games gives you natural instincts for gameplay rules and mechanics."
           },
           {
             "answer": "Jump into a project and learn by doing",
-            "link": "Game development is best learned by building quick indie games and prototypes during weekend game jams."
+            "link": "Game development is best learned by building quick game jams and interactive playable demos."
+          },
+          {
+            "answer": "Design apps and games people love using, and start my own studio.",
+            "link": "This path directly fulfills your dream of launching a creative gaming venture of your own."
           }
         ],
         "stream": {
           "name": "MPC",
-          "subjects": "Maths, Physics, Chemistry, Computer Science",
-          "note": "Aim for a B.Tech in Computer Science or Game Tech via JEE Main or university design exams."
+          "subjects": "Mathematics, Physics, Chemistry with Computer Science or Informatics Practices",
+          "note": "Target B.Tech in Computer Science or Game Development via JEE Main or specialized exams like UCEED."
         },
         "focusSubjects": [
           "Computer Science",
@@ -104,261 +81,142 @@ export const demoCache: DemoCache | null = {
           "Physics"
         ],
         "skills": [
-          "Unity or Unreal Engine",
-          "C# or Python",
-          "Basic 3D modeling",
-          "Sound and video editing"
+          "Unity or Godot game engine basics",
+          "C# or Python scripting",
+          "2D pixel art and asset creation",
+          "Game mechanics design"
         ],
-        "dayInLife": "You write code to give a player character powers, design a challenging puzzle level, and test it with your team to see if it is fun.",
-        "salary": "approx. ₹5 LPA - ₹9 LPA starting out",
-        "growth": "India's gaming and esports industry is multiplying rapidly, creating thousands of new roles for native game creators and studios."
+        "dayInLife": "You sketch character levels on paper, write gameplay code in a game engine, and playtest physics mechanics with your team.",
+        "salary": "approx. ₹5 LPA to ₹10 LPA for entry-level developers",
+        "growth": "India's gaming sector is growing rapidly with rising demand for homegrown game studios and original titles."
       },
       {
-        "id": "creative-tech-entrepreneur",
-        "title": "Creative Tech & AI Venture Founder",
-        "tagline": "Build your own startup creating modern digital and AI-driven products.",
-        "emoji": "🚀",
-        "category": "Business",
+        "id": "ui-ux-product-designer",
+        "title": "UI/UX & Digital Product Designer",
+        "tagline": "Design slick, user-friendly mobile apps that millions love opening every day.",
+        "emoji": "📱",
+        "category": "Design",
         "isEmerging": true,
-        "fitScore": 88,
-        "why": "You want to start your own thing in five years and use new technology and AI to change the world. By pairing creative design skills with business smarts, you can launch apps or digital products that solve real customer problems.",
+        "fitScore": 93,
+        "why": "You love sketching out ideas and making apps look clean and exciting. This role lets you lead digital tech products through art and human psychology without heavy engineering.",
         "whyPoints": [
           {
-            "answer": "Starting my own thing",
-            "link": "Founding a startup gives you full ownership over the ideas, products, and culture you build from scratch."
+            "answer": "Drawing and designing",
+            "link": "Visual taste and layout skills are the foundation of beautiful app interfaces."
           },
           {
-            "answer": "New technology and AI",
-            "link": "Today's fastest-growing startups use AI tools and modern technology to solve everyday problems faster."
+            "answer": "Look up ideas and sketch a few options",
+            "link": "Rapid wireframing and sketching alternatives is exactly how UX designers brainstorm every screen."
           },
           {
-            "answer": "Drawing, designing or editing videos",
-            "link": "Early-stage founders who can design their own branding, product mockups, and video demos save massive costs."
+            "answer": "Creative — ideas, design, stories",
+            "link": "User experience design focuses on understanding user stories and shaping effortless digital journeys."
           }
         ],
         "stream": {
           "name": "Commerce with Applied Maths",
-          "subjects": "Accountancy, Business Studies, Economics, Applied Mathematics, Informatics Practices",
-          "note": "Look at B.Des, BBA in Digital Business, or BCA programs through CUET or university tests."
+          "subjects": "Applied Mathematics, Informatics Practices, Business Studies, Accountancy, English",
+          "note": "Prepare for national design entrance tests like UCEED, NID DAT, or undergraduate design degrees."
         },
         "focusSubjects": [
           "Applied Mathematics",
-          "Business Studies",
           "Informatics Practices",
-          "Economics"
+          "Art & Design"
         ],
         "skills": [
-          "Product prototyping",
-          "Prompt engineering with AI tools",
-          "Basic financial modeling",
-          "Pitching and public speaking"
+          "Figma interface design",
+          "Rapid pen-and-paper wireframing",
+          "User testing and interviews",
+          "Design systems and typography"
         ],
-        "dayInLife": "You brainstorm a new product feature with your co-founder, review user feedback, use AI tools to generate marketing visuals, and pitch your roadmap to potential clients.",
-        "salary": "approx. ₹4 LPA - ₹8 LPA in early roles, or limitless upside based on startup success",
-        "growth": "India boasts the world's third largest startup ecosystem, backed by government schemes, incubation centers, and angel funds for young tech innovators."
+        "dayInLife": "You brainstorm user flows with sticky notes, create interactive app mockups in Figma, and test them with real users for feedback.",
+        "salary": "approx. ₹6 LPA to ₹12 LPA for junior product designers",
+        "growth": "Every tech startup and brand needs top-tier UX talent to keep users glued to their apps."
+      },
+      {
+        "id": "creative-technologist",
+        "title": "Creative Technologist & AI Media Specialist",
+        "tagline": "Blend generative AI, code, and digital art to build the future of visual media.",
+        "emoji": "🤖",
+        "category": "Emerging Tech",
+        "isEmerging": true,
+        "fitScore": 88,
+        "why": "You said you want to change the world through new technology and AI while staying creative. As a creative technologist, you will use AI models and creative code to produce next-generation interactive visual experiences.",
+        "whyPoints": [
+          {
+            "answer": "New technology and AI",
+            "link": "You can harness emerging AI models directly to invent new creative tools and artistic experiences."
+          },
+          {
+            "answer": "Drawing, designing or editing videos",
+            "link": "Your multimedia eye allows you to blend video, animation, and algorithmic effects seamlessly."
+          },
+          {
+            "answer": "It's okay when explained well",
+            "link": "Creative coding uses visual, intuitive math like geometry and vectors rather than dry theory."
+          }
+        ],
+        "stream": {
+          "name": "MPC",
+          "subjects": "Mathematics, Physics, Chemistry, Computer Science",
+          "note": "Aim for interdisciplinary design and tech degrees like B.Des in Interactive Media or B.Tech in Creative Computing."
+        },
+        "focusSubjects": [
+          "Computer Science",
+          "Mathematics",
+          "English"
+        ],
+        "skills": [
+          "Creative coding with p5.js or Processing",
+          "Generative AI video and image workflows",
+          "Video editing and motion design",
+          "Basic Python automation"
+        ],
+        "dayInLife": "You write code to generate dynamic visual effects, train custom AI image prompts for client brands, and showcase interactive tech art.",
+        "salary": "approx. ₹5.5 LPA to ₹11 LPA for junior creative technologists",
+        "growth": "Advertising agencies, media houses, and tech firms in India are urgently hiring talent who bridge the gap between creative art and AI tech."
       }
     ],
-    "tip": "Download Figma on your laptop this weekend, find an app you dislike, and try redesigning two of its screens your own way."
+    "tip": "Download Figma or Godot this weekend and spend three hours building your very first one-screen mini project."
   },
   "roadmaps": {
-    "ui-ux-product-designer": {
-      "pathTitle": "UI/UX & Digital Product Designer Roadmap",
-      "overview": "This roadmap turns your love for drawing, coding, and sketching options into a thriving career creating apps and websites people use every day. You will move from hands-on creative experiments in Class 11 to top design colleges and launching your own digital products.",
-      "phases": [
-        {
-          "id": "phase-this-month",
-          "title": "This month",
-          "timeframe": "Next 30 days",
-          "horizon": "short",
-          "summary": "Try out basic UI design tools and rebuild an app screen you use every day.",
-          "milestones": [
-            {
-              "id": "learn-figma-basics",
-              "title": "Master Figma Fundamentals",
-              "detail": "Learn how to use frames, shapes, typography, and color styles in Figma.",
-              "type": "skill",
-              "duration": "10 days",
-              "resource": "Figma YouTube Channel beginner tutorials"
-            },
-            {
-              "id": "redesign-favorite-app-screen",
-              "title": "Redesign a Music or Gaming App Screen",
-              "detail": "Pick one screen from an app you love, sketch two new ideas on paper, and recreate the best version in Figma.",
-              "type": "project",
-              "duration": "14 days",
-              "resource": "Mobbin website for design inspiration"
-            },
-            {
-              "id": "intro-to-ux-principles",
-              "title": "Learn Core UX Laws",
-              "detail": "Understand how real people navigate mobile screens and visual hierarchy.",
-              "type": "skill",
-              "duration": "6 days",
-              "resource": "Laws of UX website"
-            }
-          ]
-        },
-        {
-          "id": "phase-class-11-12",
-          "title": "Class 11-12",
-          "timeframe": "2 years",
-          "horizon": "short",
-          "summary": "Build strong creative fundamentals in school while practicing digital design and preparing for top design exams.",
-          "milestones": [
-            {
-              "id": "complete-senior-secondary",
-              "title": "Complete Class 12 with Arts or Computer Science",
-              "detail": "Take Arts or Humanities with Computer Applications, Multimedia, or Applied Maths to balance tech and visual creativity.",
-              "type": "qualification",
-              "duration": "2 years",
-              "resource": "CBSE or State Board curriculum"
-            },
-            {
-              "id": "google-ux-certificate",
-              "title": "Earn the Google UX Design Professional Certificate",
-              "detail": "Learn wireframing, user research interviews, and interactive prototyping step-by-step.",
-              "type": "certification",
-              "duration": "6 months",
-              "resource": "Coursera via Google Career Certificates"
-            },
-            {
-              "id": "prepare-for-design-entrances",
-              "title": "Prepare for UCEED and NID DAT",
-              "detail": "Practice drawing, observation tests, spatial reasoning, and visual design problem solving.",
-              "type": "exam",
-              "duration": "1 year",
-              "resource": "Official UCEED and NID past question papers"
-            },
-            {
-              "id": "build-case-study-project",
-              "title": "Design a Functional Web or App Prototype",
-              "detail": "Solve a real daily problem for students by interviewing friends and designing a complete interactive clickable prototype.",
-              "type": "project",
-              "duration": "3 months",
-              "resource": "freeCodeCamp YouTube design tutorials"
-            }
-          ]
-        },
-        {
-          "id": "phase-after-class-12",
-          "title": "After Class 12",
-          "timeframe": "Months 1-12 after school",
-          "horizon": "long",
-          "summary": "Join a formal design or multimedia degree and secure your first practical design internship.",
-          "milestones": [
-            {
-              "id": "join-bdes-degree",
-              "title": "Enroll in a Bachelor of Design Program",
-              "detail": "Join a B.Des in Interaction Design, Product Design, or Digital Media at institutes like IITs via UCEED, NID, or leading private design universities.",
-              "type": "qualification",
-              "duration": "4 years",
-              "resource": "UCEED and NID DAT counseling portals"
-            },
-            {
-              "id": "front-end-design-skill",
-              "title": "Learn Basic HTML, CSS, and Design Systems",
-              "detail": "Understand how developers turn your UI mockups into live working code to make collaboration effortless.",
-              "type": "skill",
-              "duration": "4 months",
-              "resource": "freeCodeCamp Responsive Web Design Certification"
-            },
-            {
-              "id": "first-startup-internship",
-              "title": "Complete a Product Design Internship",
-              "detail": "Work with an Indian tech startup to design live features and user interfaces for real paying customers.",
-              "type": "experience",
-              "duration": "3 months",
-              "resource": "Internshala"
-            }
-          ]
-        },
-        {
-          "id": "phase-years-1-5",
-          "title": "Years 1-5",
-          "timeframe": "Years 1 to 5",
-          "horizon": "long",
-          "summary": "Grow into a high-earning digital product designer and lay the foundation to launch your own design studio or tech product.",
-          "milestones": [
-            {
-              "id": "junior-product-designer-job",
-              "title": "Work as a Full-Time UI/UX or Product Designer",
-              "detail": "Join a digital product firm or IT company earning between ₹6,00,000 and ₹12,00,000 per year while building end-to-end features.",
-              "type": "experience",
-              "duration": "2 years",
-              "resource": "LinkedIn Jobs and AngelList Wellfound"
-            },
-            {
-              "id": "ai-interaction-design-skill",
-              "title": "Master AI Tooling and Conversational UI",
-              "detail": "Learn how to craft user interfaces for AI products, automated workflows, and prompt-driven user experiences.",
-              "type": "skill",
-              "duration": "6 months",
-              "resource": "NPTEL and SWAYAM Human-Computer Interaction courses"
-            },
-            {
-              "id": "launch-own-product-or-agency",
-              "title": "Found Your Own Design Studio or Tech Startup",
-              "detail": "Use your combined coding and visual design skills to build your own digital app or boutique design consultancy.",
-              "type": "project",
-              "duration": "1 year",
-              "resource": "Startup India Hub portal"
-            }
-          ]
-        }
-      ],
-      "alternatives": [
-        {
-          "title": "Game Designer & UI Artist",
-          "why": "It combines your love for gaming, visual art, and interactive storytelling with hands-on software tools.",
-          "stream": "Arts/Humanities with Computer Science or MPC"
-        },
-        {
-          "title": "Creative Technologist / Front-End Developer",
-          "why": "It matches your curiosity for coding, maths, and AI while still keeping your creative design touch central.",
-          "stream": "MPC or Arts with Mathematics and Computer Science"
-        },
-        {
-          "title": "Motion Graphics & 3D Visual Artist",
-          "why": "It lets you dive deep into drawing, video editing, and digital media to create dynamic visuals for tech brands.",
-          "stream": "Arts/Humanities with Multimedia or Fine Arts"
-        }
-      ],
-      "encouragement": "Your blend of artistic talent and tech curiosity is rare, so keep sketching your ideas and bringing them to life!"
-    },
     "game-designer-developer": {
-      "pathTitle": "Game Designer & Interactive Media Developer",
-      "overview": "This roadmap turns your love for drawing, coding, and gaming into a high-demand tech-creative career. You will build playable games, learn core programming, and prepare to launch your own gaming studio or indie projects.",
+      "pathTitle": "Game Designer & Indie Studio Founder",
+      "overview": "This balanced roadmap blends solid MPC academics with practical game development and visual design skills. You will progress from building simple 2D game prototypes to completing a professional degree and launching your indie studio.",
       "phases": [
         {
           "id": "phase-this-month",
           "title": "This month",
           "timeframe": "Next 30 Days",
           "horizon": "short",
-          "summary": "Explore game development hands-on by creating your very first playable 2D game prototype.",
+          "summary": "Set up your tools, master basic game scripting, and build your very first playable 2D game demo.",
           "milestones": [
             {
-              "id": "milestone-learn-csharp-basics",
-              "title": "Learn C# and Game Logic Fundamentals",
-              "detail": "Understand variables, loops, and conditions used to script character movement in games.",
+              "id": "ms-learn-godot-python",
+              "title": "Learn GDScript and Engine Basics",
+              "detail": "Understand node-based game logic and basic scripting to control player movement.",
               "type": "skill",
               "duration": "2 weeks",
-              "resource": "freeCodeCamp YouTube channel"
+              "resource": "freeCodeCamp Godot Beginner Course on YouTube",
+              "points": 20
             },
             {
-              "id": "milestone-build-first-game",
-              "title": "Build a Playable 2D Platformer Game",
-              "detail": "Create a one-level obstacle game in Unity or Godot using your own sketched sprites and basic movement code.",
-              "type": "project",
-              "duration": "2 weeks",
-              "resource": "Unity Learn"
-            },
-            {
-              "id": "milestone-choose-stream-mpc",
-              "title": "Finalize Class 11 MPC Stream Enrollment",
-              "detail": "Select Maths, Physics, Chemistry, and Computer Science to keep doors open for both engineering and design colleges.",
-              "type": "qualification",
+              "id": "ms-pixel-art-design",
+              "title": "Create 2D Game Assets",
+              "detail": "Draw a main character sprite and basic tilemap environment using free pixel art tools.",
+              "type": "skill",
               "duration": "1 week",
-              "resource": "School Admissions Office"
+              "resource": "Pixel Pete YouTube Channel and Lospec",
+              "points": 15
+            },
+            {
+              "id": "ms-flappy-or-platformer-demo",
+              "title": "Build a Playable 2D Prototype",
+              "detail": "Combine your custom art and code to create a playable single-level 2D platformer.",
+              "type": "project",
+              "duration": "1 week",
+              "resource": "Itch.io Developer Guides",
+              "points": 30
             }
           ]
         },
@@ -367,105 +225,115 @@ export const demoCache: DemoCache | null = {
           "title": "Class 11-12",
           "timeframe": "2 Years",
           "horizon": "short",
-          "summary": "Balance school maths and computer science with 3D art skills, game jams, and entrance exam preparation.",
+          "summary": "Balance your MPC stream board studies while building a game portfolio and preparing for key entrance exams.",
           "milestones": [
             {
-              "id": "milestone-class-12-mpc",
-              "title": "Complete Class 12 with MPC & Computer Science",
-              "detail": "Build a strong base in algebra, coordinate geometry, and physics mechanics which power game physics engines.",
+              "id": "ms-mpc-boards",
+              "title": "Complete Class 12 in MPC Stream",
+              "detail": "Finish Senior Secondary with Maths, Physics, and Computer Science to keep tech and design degrees open.",
               "type": "qualification",
               "duration": "2 years",
-              "resource": "CBSE or State Board Curriculum"
+              "resource": "CBSE or State Board Curriculum",
+              "points": 40
             },
             {
-              "id": "milestone-learn-3d-blender",
-              "title": "Master Low-Poly 3D Modeling in Blender",
-              "detail": "Turn your pencil sketches into 3D game props, textured items, and animated game characters.",
-              "type": "skill",
+              "id": "ms-game-engine-cert",
+              "title": "Earn Unity or C# Certification",
+              "detail": "Get recognized certification in foundational game programming to validate your technical ability.",
+              "type": "certification",
               "duration": "3 months",
-              "resource": "Blender Guru YouTube tutorials"
+              "resource": "Coursera or Unity Learn Free Pathways",
+              "points": 35
             },
             {
-              "id": "milestone-game-jam-project",
-              "title": "Publish Games in an Online Game Jam",
-              "detail": "Team up or work solo to build and release short indie games within 48 to 72 hours.",
-              "type": "project",
-              "duration": "1 month",
-              "resource": "itch.io Game Jams"
-            },
-            {
-              "id": "milestone-crack-entrance-exams",
-              "title": "Prepare for JEE Main & UCEED Entrance Exams",
-              "detail": "Target Computer Science engineering or Bachelor of Design (B.Des) programs at top Indian institutes like IITs.",
+              "id": "ms-entrance-exams",
+              "title": "Appear for JEE Main and UCEED",
+              "detail": "Take JEE Main for B.Tech Computer Science and UCEED for top design institutes.",
               "type": "exam",
               "duration": "6 months",
-              "resource": "Official UCEED and NTA JEE websites"
+              "resource": "National Testing Agency (NTA) and IIT Bombay UCEED Official Portals",
+              "points": 45
+            },
+            {
+              "id": "ms-game-jam-entry",
+              "title": "Publish Games in Online Game Jams",
+              "detail": "Form a small team or work solo to build and publish mini-games within a 48-hour challenge.",
+              "type": "project",
+              "duration": "1 month",
+              "resource": "Global Game Jam or itch.io Game Jams",
+              "points": 30
             }
           ]
         },
         {
           "id": "phase-after-class-12",
           "title": "After Class 12",
-          "timeframe": "3 to 4 Years",
+          "timeframe": "Year 1 to Year 3",
           "horizon": "long",
-          "summary": "Earn an undergraduate degree in Game Technology, Computer Science, or Design while building a public portfolio.",
+          "summary": "Pursue your undergraduate degree while mastering production pipelines, 3D graphics, and game physics.",
           "milestones": [
             {
-              "id": "milestone-btech-or-bdes",
-              "title": "Complete B.Tech in CSE or B.Des in Interactive Media",
-              "detail": "Study core subjects like computer graphics, artificial intelligence, human-computer interaction, and game mechanics.",
+              "id": "ms-btech-or-bdes",
+              "title": "Pursue B.Tech CSE or B.Des in Game Design",
+              "detail": "Join a degree program that covers software engineering, AI, and creative digital media.",
               "type": "qualification",
               "duration": "4 years",
-              "resource": "Engineering or Design College Portal"
+              "resource": "IITs, IIITs, UPES, or Top State Engineering Colleges",
+              "points": 50
             },
             {
-              "id": "milestone-unity-associate-cert",
-              "title": "Earn Unity Certified Programmer Certification",
-              "detail": "Validate your game scripting, debugging, and engine optimization skills with an industry recognized credential.",
-              "type": "certification",
-              "duration": "3 months",
-              "resource": "Coursera Unity Game Development Specialization"
-            },
-            {
-              "id": "milestone-game-studio-internship",
-              "title": "Intern at an Indian Game or Interactive Media Studio",
-              "detail": "Work with professional developers on real gameplay systems, UI, or level designs for mobile and PC titles.",
-              "type": "experience",
+              "id": "ms-game-mechanics-advanced",
+              "title": "Master 3D Game Pipelines & AI",
+              "detail": "Learn 3D modeling in Blender and enemy AI state machines inside Unreal Engine or Unity.",
+              "type": "skill",
               "duration": "6 months",
-              "resource": "Internshala"
+              "resource": "NPTEL Computer Graphics Course and Unreal Engine Documentation",
+              "points": 35
+            },
+            {
+              "id": "ms-studio-internship",
+              "title": "Complete Game Studio Internship",
+              "detail": "Work as a junior game designer or programmer at an Indian game development studio.",
+              "type": "experience",
+              "duration": "3 months",
+              "resource": "Internshala or LinkedIn Jobs India",
+              "points": 40
             }
           ]
         },
         {
           "id": "phase-years-1-5",
           "title": "Years 1-5",
-          "timeframe": "1 to 5 Years Post-Graduation",
+          "timeframe": "Years 3 to 5",
           "horizon": "long",
-          "summary": "Advance from a gameplay developer into a technical lead and lay the groundwork to launch your own indie game studio.",
+          "summary": "Gain professional industry experience, build a commercial title, and officially launch your indie game studio.",
           "milestones": [
             {
-              "id": "milestone-junior-game-dev-role",
-              "title": "Work as a Game Developer or Interactive Media Engineer",
-              "detail": "Ship commercial titles, earn an entry salary of ₹4,50,000 to ₹8,00,000 per year, and learn the business of games.",
+              "id": "ms-commercial-indie-project",
+              "title": "Develop and Launch a Commercial Game",
+              "detail": "Design, produce, and publish an original title on Steam, Google Play, or console stores.",
+              "type": "project",
+              "duration": "1.5 years",
+              "resource": "Steamworks Developer Portal and Google Play Console",
+              "points": 50
+            },
+            {
+              "id": "ms-fulltime-studio-role",
+              "title": "Work as Mid-level Game Designer",
+              "detail": "Gain practical experience in live operations and economy design earning ₹6,00,000 to ₹12,00,000 per year.",
               "type": "experience",
               "duration": "2 years",
-              "resource": "LinkedIn Jobs and Indian Game Developer Conference (IGDC)"
+              "resource": "Indian Gaming Studios such as Nautilus Mobile, SuperGaming, or Moonfrog",
+              "points": 45
             },
             {
-              "id": "milestone-ai-in-games",
-              "title": "Implement AI-Driven Game Mechanics",
-              "detail": "Integrate intelligent non-player characters and procedural content generation into games using modern AI tools.",
-              "type": "skill",
-              "duration": "6 months",
-              "resource": "NPTEL AI and Graphics Courses"
-            },
-            {
-              "id": "milestone-launch-indie-studio",
-              "title": "Found an Independent Game Development Studio",
-              "detail": "Turn your personal prototypes into a full commercial game release on Steam, mobile app stores, or gaming consoles.",
-              "type": "project",
-              "duration": "2 years",
-              "resource": "Startup India Hub"
+              "id": "ms-found-indie-studio",
+              "title": "Incorporate Your Own Indie Game Studio",
+              "detail": "Register a private limited game studio, assemble core team members, and seek publisher funding.",
+              "type": "experience",
+              "duration": "1 year",
+              "resource": "Startup India Initiative and IndiaJoy Gaming Conferences",
+              "points": 50
             }
           ]
         }
@@ -473,550 +341,425 @@ export const demoCache: DemoCache | null = {
       "alternatives": [
         {
           "title": "UI/UX & Product Designer",
-          "why": "It uses your natural talent for drawing, visual storytelling, and software design to craft digital apps people interact with every day.",
-          "stream": "MPC or Arts with Design Aptitude (prep for UCEED or NID DAT)"
+          "why": "It uses your love for drawing and design to build intuitive apps and websites without heavy game engine math.",
+          "stream": "Any stream (Arts, Commerce, or MPC) with NID DAT or UCEED"
         },
         {
-          "title": "3D Technical Artist & VFX Animator",
-          "why": "It blends your video editing, sketching, and coding skills to create visual effects and 3D worlds for films, advertising, and interactive media.",
-          "stream": "MPC or Any Stream with Multimedia Diploma"
-        },
-        {
-          "title": "Creative Technologist / Front-End Developer",
-          "why": "It lets you code creative digital tools, websites, and interactive AI showcases where art directly meets technology.",
-          "stream": "MPC (Maths, Physics, Chemistry with Computer Science)"
+          "title": "Creative Technologist & AI Media Artist",
+          "why": "It matches your excitement for new AI technology by combining creative coding, art, and interactive software.",
+          "stream": "MPC (Mathematics, Physics, Chemistry with Computer Science)"
         }
       ],
-      "encouragement": "You already have the rare mix of art and code—start building your first world today!"
+      "encouragement": "You already have the rare mix of artistic creativity and tech curiosity to build worlds people will love playing!",
+      "focus": "balanced"
     },
-    "creative-tech-entrepreneur": {
-      "pathTitle": "Creative Tech and AI Venture Founder",
-      "overview": "This plan turns your love for design, coding, and AI into real digital products and business ventures. You will combine practical design with applied math and commerce to build and launch your own tech startup.",
+    "ui-ux-product-designer": {
+      "pathTitle": "UI/UX & Digital Product Designer",
+      "overview": "This roadmap turns your love for sketching, technology, and gaming into high-impact digital product design skills. You will balance your Class 11-12 Commerce and Applied Maths studies with practical design tools and entrance exam preparation.",
       "phases": [
         {
           "id": "phase-this-month",
           "title": "This month",
-          "timeframe": "Next 30 days",
+          "timeframe": "Next 30 Days",
           "horizon": "short",
-          "summary": "Confirm your stream choice and build your very first interactive digital prototype using free design and AI tools.",
+          "summary": "Take your natural sketching habit onto digital screens and master the core tool used by product designers.",
           "milestones": [
             {
-              "id": "confirm-stream-admission",
-              "title": "Lock in Class 11 stream",
-              "detail": "Enrol in Commerce with Applied Maths and Informatics Practices or Computer Science at your school.",
-              "type": "qualification",
-              "duration": "1 week",
-              "resource": "CBSE official website and school admission desk"
-            },
-            {
               "id": "learn-figma-basics",
-              "title": "Learn UI design on Figma",
-              "detail": "Master the basics of frames, buttons, and app screen layouts to turn your hand sketches into clean digital wireframes.",
+              "title": "Master Figma Core Tools",
+              "detail": "Learn frames, shapes, auto-layout, and typography to turn paper doodles into clean screen designs.",
               "type": "skill",
               "duration": "2 weeks",
-              "resource": "freeCodeCamp YouTube channel"
+              "resource": "freeCodeCamp YouTube channel",
+              "points": 15
             },
             {
-              "id": "build-first-ai-prototype",
-              "title": "Build an AI tool landing page",
-              "detail": "Design a 3-screen mobile app concept for an AI art generator and test it with five friends.",
+              "id": "starter-redesign-project",
+              "title": "Redesign a Mobile Game Menu",
+              "detail": "Sketch 3 layout ideas on paper, pick the best one, and design a 3-screen interactive game menu in Figma.",
               "type": "project",
-              "duration": "10 days",
-              "resource": "Figma community templates and YouTube"
+              "duration": "2 weeks",
+              "resource": "Figma community files and tutorials",
+              "points": 25
+            },
+            {
+              "id": "design-thinking-foundations",
+              "title": "Learn Everyday Design Thinking",
+              "detail": "Understand how to interview friends about their app habits and identify everyday usability problems.",
+              "type": "skill",
+              "duration": "1 week",
+              "resource": "Interaction Design Foundation open articles",
+              "points": 15
             }
           ]
         },
         {
           "id": "phase-class-11-12",
           "title": "Class 11-12",
-          "timeframe": "Next 2 years",
-          "horizon": "short",
-          "summary": "Build strong foundations in business finance, coding logic, and generative AI while keeping university exam doors open.",
+          "timeframe": "2 Years",
+          "horizon": "long",
+          "summary": "Complete Commerce with Applied Maths while building your design portfolio and preparing for top Indian design entrance exams.",
           "milestones": [
             {
-              "id": "complete-class-12-boards",
-              "title": "Clear Class 12 board exams",
-              "detail": "Score above 75 percent in Commerce with Applied Mathematics to stay eligible for top design, tech, and business colleges.",
+              "id": "commerce-applied-maths",
+              "title": "Class 12 Commerce with Applied Maths",
+              "detail": "Complete your senior secondary board exams with strong marks in Applied Maths and Informatics Practices.",
               "type": "qualification",
               "duration": "2 years",
-              "resource": "NCERT textbooks and Khan Academy"
+              "resource": "CBSE or State Board curriculum via NCERT and SWAYAM",
+              "points": 40
             },
             {
-              "id": "prompt-engineering-cert",
-              "title": "Earn an AI prompting certification",
-              "detail": "Learn how to feed structured instructions to large language models and automate simple tasks.",
+              "id": "google-ux-cert",
+              "title": "Google UX Design Professional Certificate",
+              "detail": "Learn wireframing, user research, and prototyping through structured case studies that build your foundation.",
               "type": "certification",
-              "duration": "6 weeks",
-              "resource": "Coursera or DeepLearning.AI free beginner courses"
+              "duration": "6 months",
+              "resource": "Coursera financial aid option",
+              "points": 35
             },
             {
-              "id": "ship-web-prototype",
-              "title": "Launch a no-code web app",
-              "detail": "Build and publish a live portfolio website showcasing your UI designs and mini web tools.",
+              "id": "design-entrance-prep",
+              "title": "Prepare for UCEED and NID DAT",
+              "detail": "Practice visual reasoning, perspective drawing, and creative problem solving for national design entrance tests.",
+              "type": "exam",
+              "duration": "1 year",
+              "resource": "UCEED and NID official previous question papers",
+              "points": 45
+            },
+            {
+              "id": "case-study-project",
+              "title": "Build a Community Study App Case Study",
+              "detail": "Design an end-to-end app from user interviews and sketches to finished Figma prototypes and user testing.",
               "type": "project",
               "duration": "2 months",
-              "resource": "freeCodeCamp web design curriculum"
-            },
-            {
-              "id": "entrance-exams-prep",
-              "title": "Prepare for CUET and UCEED",
-              "detail": "Practice general aptitude, visual design, and math tests to qualify for top design and digital business degrees.",
-              "type": "exam",
-              "duration": "6 months",
-              "resource": "NTA CUET and IIT Bombay UCEED official sample papers"
+              "resource": "Behance student portfolio showcases",
+              "points": 30
             }
           ]
         },
         {
           "id": "phase-after-class-12",
           "title": "After Class 12",
-          "timeframe": "Months 25 to 36",
+          "timeframe": "Year 1-3 Post-12th",
           "horizon": "long",
-          "summary": "Step into higher education, pick up essential product management skills, and validate your first commercial idea.",
+          "summary": "Enter a dedicated design degree or related undergraduate programme, secure internships, and publish client-ready case studies.",
           "milestones": [
             {
-              "id": "join-degree-program",
-              "title": "Begin B.Des or BBA in Digital Business",
-              "detail": "Start an undergraduate degree in Interaction Design or Digital Business through CUET or university entrance tests.",
+              "id": "bdes-undergraduate-degree",
+              "title": "Bachelor of Design (B.Des)",
+              "detail": "Enroll in an undergraduate design programme specializing in Interaction Design, Digital Product Design, or Communication Design.",
               "type": "qualification",
-              "duration": "Year 1 of degree",
-              "resource": "Central and state university portals via CUET"
+              "duration": "4 years",
+              "resource": "National Institutes like NID, IITs via UCEED, or leading universities",
+              "points": 50
             },
             {
-              "id": "product-management-skill",
-              "title": "Master product prototyping and analytics",
-              "detail": "Learn how to track app users, write product requirement docs, and test customer willingness to pay.",
+              "id": "first-startup-internship",
+              "title": "Product Design Internship",
+              "detail": "Work directly with developers and product managers at an Indian tech startup to design real app features.",
+              "type": "experience",
+              "duration": "3 months",
+              "resource": "Internshala and LinkedIn Jobs",
+              "points": 40
+            },
+            {
+              "id": "design-systems-mastery",
+              "title": "Master Design Systems and Tokens",
+              "detail": "Learn how to build scalable UI component libraries that software engineers can translate directly into code.",
               "type": "skill",
               "duration": "3 months",
-              "resource": "SWAYAM and NPTEL online product courses"
-            },
-            {
-              "id": "first-client-or-hackathon",
-              "title": "Win a hackathon or freelance project",
-              "detail": "Create brand kits and web prototypes for a local business to earn your first real income and user feedback.",
-              "type": "experience",
-              "duration": "4 months",
-              "resource": "Devpost and Indian student startup hackathons"
+              "resource": "freeCodeCamp and web.dev",
+              "points": 30
             }
           ]
         },
         {
           "id": "phase-years-1-5",
           "title": "Years 1-5",
-          "timeframe": "Years 2 to 5",
+          "timeframe": "Years 3 to 5",
           "horizon": "long",
-          "summary": "Incubate your venture, find co-founders, raise initial seed funding, and release scalable software.",
+          "summary": "Step into a full-time product design role, take on freelance accounts, and lay the foundation for your own design studio.",
           "milestones": [
             {
-              "id": "financial-modeling-pitching",
-              "title": "Master startup unit economics",
-              "detail": "Build three-year cash flow projections and investor decks to explain how your venture makes money.",
-              "type": "skill",
-              "duration": "6 months",
-              "resource": "Startup India learning program"
+              "id": "associate-product-designer",
+              "title": "Full-Time UI/UX Product Designer",
+              "detail": "Lead user experience for consumer apps and games with a starting salary between ₹6,00,000 and ₹12,00,000 per year.",
+              "type": "experience",
+              "duration": "2 years",
+              "resource": "Direct tech company hiring portals and angel networks",
+              "points": 45
             },
             {
-              "id": "college-incubator-stint",
-              "title": "Join a startup incubator cell",
-              "detail": "Register your student venture with your college entrepreneurship cell to get free workspace, legal aid, and mentors.",
+              "id": "freelance-client-work",
+              "title": "Freelance App and Game Interface Projects",
+              "detail": "Deliver end-to-end design solutions for early-stage founders to master client handling, pricing, and project delivery.",
               "type": "experience",
               "duration": "1 year",
-              "resource": "Startup India Hub and college E-Cells"
+              "resource": "Dribbble Jobs and independent client outreach",
+              "points": 35
             },
             {
-              "id": "launch-ai-venture",
-              "title": "Incorporate and launch your venture",
-              "detail": "Register a private limited company and roll out your AI-powered creative software to paying subscribers.",
+              "id": "launch-design-studio",
+              "title": "Bootstrap Your Boutique Design Studio",
+              "detail": "Partner with developer friends to offer complete digital product design and branding for new tech startups.",
               "type": "project",
-              "duration": "1 to 2 years",
-              "resource": "Ministry of Corporate Affairs portal and Startup India"
+              "duration": "Ongoing",
+              "resource": "Startup India hub and peer design communities",
+              "points": 50
             }
           ]
         }
       ],
       "alternatives": [
         {
-          "title": "UI and UX Product Designer",
-          "why": "It lets you draw, design app interfaces, and solve human problems with design systems while earning between 6 to 15 lakh rupees per year.",
-          "stream": "Arts or Commerce with Applied Maths"
+          "title": "Game UI & 2D Game Artist",
+          "why": "It blends your passion for gaming, drawing, and coding by designing menus, game assets, and in-game heads-up displays.",
+          "stream": "Commerce with Applied Maths or Arts with Multimedia"
         },
         {
-          "title": "AI Product Manager",
-          "why": "You direct what engineers and designers build using market research and AI tools without needing to be a hardcore programmer.",
-          "stream": "Commerce with Applied Maths or MPC"
+          "title": "Creative Front-End Developer",
+          "why": "It connects your visual design taste directly with code, letting you build the animations and web interfaces you draw.",
+          "stream": "Commerce with Informatics Practices or MPC"
         },
         {
-          "title": "Creative Technologist",
-          "why": "You combine interactive design, game engines, and creative code to build digital art and interactive web experiences.",
-          "stream": "MPC or Commerce with Informatics Practices"
+          "title": "Brand & Communication Designer",
+          "why": "It focuses purely on visual storytelling, logos, typography, and marketing visuals without needing deep data analytics.",
+          "stream": "Arts/Humanities or Commerce"
         }
       ],
-      "encouragement": "You have the rare blend of an artist eye and a builder mindset, so go turn your sketches into something the world uses."
-    }
-  },
-  "opportunities": {
-    "ui-ux-product-designer": {
-      "intro": "Since you love blending code, art, and sketching ideas to build digital products people can use, here are 8 exciting opportunities across India to sharpen your UI/UX and product skills over the next year.",
-      "items": [
-        {
-          "id": "atl-marathon-innovation-challenge",
-          "title": "ATL Marathon Innovation Challenge",
-          "type": "competition",
-          "organizer": "Atal Innovation Mission, NITI Aayog",
-          "description": "A flagship national innovation challenge where school students identify community problems and build working digital or physical prototypes, apps, and design solutions.",
-          "eligibility": "School students from Class 6 to 12 across India (teams of up to 3).",
-          "deadline": "2027-01-31",
-          "deadlineText": "Approx. 31 Jan 2027",
-          "link": "https://aim.gov.in/atl-marathon.php",
-          "matchReason": "Directly matches your drive to sketch solutions, combine tech with design, and build real digital tools people can interact with.",
-          "location": "Online"
-        },
-        {
-          "id": "smart-india-hackathon-junior",
-          "title": "Smart India Hackathon (Junior Edition)",
-          "type": "hackathon",
-          "organizer": "Ministry of Education Innovation Cell & AICTE",
-          "description": "A nationwide hackathon where school teams design app interfaces, software, and tech prototypes to solve real civic and industry problems.",
-          "eligibility": "Students in Classes 6 to 12 studying in recognized Indian schools.",
-          "deadline": "",
-          "deadlineText": "Usually opens around August to October; check the official site.",
-          "link": "https://sih.gov.in",
-          "matchReason": "Perfect for jump-starting a project to design wireframes, app UI, and code interactive digital products with a team.",
-          "location": "Online / Selected nodal centers in India"
-        },
-        {
-          "id": "hdfc-badhte-kadam-scholarship",
-          "title": "HDFC Bank Parivartan's ECSS Programme",
-          "type": "scholarship",
-          "organizer": "HDFC Bank Parivartan",
-          "description": "A merit-cum-need educational scholarship supporting high school students to cover tuition, books, and creative or tech learning resources.",
-          "eligibility": "Indian students currently enrolled in Class 11 or 12 with at least 55% in Class 10 and annual family income under specified limits.",
-          "deadline": "2027-09-30",
-          "deadlineText": "Approx. 30 Sep 2027",
-          "link": "https://www.buddy4study.com/page/hdfc-bank-parivartans-ecss-programme",
-          "matchReason": "Helps fund your design tools, laptop setup, and entrance coaching for top design entrance exams like UCEED and NID.",
-          "location": "Online"
-        },
-        {
-          "id": "tcs-ion-high-school-internship",
-          "title": "TCS iON Career Edge - Young Professional Program",
-          "type": "internship",
-          "organizer": "Tata Consultancy Services (TCS)",
-          "description": "A self-paced virtual internship and project readiness programme teaching digital communication, presentation design, and fundamental IT product workflows.",
-          "eligibility": "High school students and freshers aged 15 and above.",
-          "deadline": "",
-          "deadlineText": "Open throughout the year; check the official site.",
-          "link": "https://learning.tcsionhub.in",
-          "matchReason": "Gives you early exposure to corporate tech workflows, project management, and product presentation skills while you are in high school.",
-          "location": "Online"
-        },
-        {
-          "id": "design-village-summer-camp",
-          "title": "The Design Village High School Summer Workshop",
-          "type": "workshop",
-          "organizer": "The Design Village (TDV)",
-          "description": "An interactive hands-on workshop guiding young designers through design thinking, wireframing, digital sketching, and creative problem solving.",
-          "eligibility": "Students in Classes 9 to 12 interested in design and digital creativity.",
-          "deadline": "",
-          "deadlineText": "Applications usually open in March or April; check the official site.",
-          "link": "https://www.thedesignvillage.org",
-          "matchReason": "Matches your preference to jump into projects and sketch out visual ideas while exploring user-centered design hands-on.",
-          "location": "Noida / Online"
-        },
-        {
-          "id": "bebras-india-computational-challenge",
-          "title": "Bebras India Computational Thinking Challenge",
-          "type": "olympiad",
-          "organizer": "ACM India & CSpathshala",
-          "description": "An international challenge that tests problem solving, logic, and computational thinking using fun, visual, puzzle-like scenarios without requiring syntax coding.",
-          "eligibility": "Indian school students from Class 3 to 12 (Junior/Senior age groups).",
-          "deadline": "2027-11-15",
-          "deadlineText": "Approx. 15 Nov 2027",
-          "link": "https://bebras.in",
-          "matchReason": "Strengthens the core logic and user flow thinking needed to architect intuitive software navigation and user journeys.",
-          "location": "Online"
-        },
-        {
-          "id": "toycathon-junior",
-          "title": "Toycathon (Junior Track)",
-          "type": "competition",
-          "organizer": "Ministry of Education Innovation Cell & MyGov",
-          "description": "A national inter-disciplinary challenge to design engaging physical toys, video games, educational apps, and interactive digital interfaces.",
-          "eligibility": "School students aged 10 to 17 enrolled in Indian schools.",
-          "deadline": "",
-          "deadlineText": "Announced cyclically on MyGov; check the official site.",
-          "link": "https://toycathon.mic.gov.in",
-          "matchReason": "Connects your passions for gaming, drawing, and UI design by challenging you to craft playful, interactive screen experiences.",
-          "location": "Online"
-        },
-        {
-          "id": "devfolio-community-hackathons",
-          "title": "Devfolio Student & Community Hackathons",
-          "type": "hackathon",
-          "organizer": "Devfolio India",
-          "description": "Open technology and design hackathons where beginners team up over a weekend to build AI tools, web apps, and design product prototypes.",
-          "eligibility": "Open to all students, including high schoolers with basic coding, UI, or Figma skills.",
-          "deadline": "",
-          "deadlineText": "Rolling hackathons hosted year-round; check the official site.",
-          "link": "https://devfolio.co/hackathons",
-          "matchReason": "Ideal for a budding product designer who wants to pair up with coders, design product wireframes on Figma, and launch working software.",
-          "location": "Online"
-        }
-      ]
+      "encouragement": "Your sketchpad is your superpower, and great digital products always start with a simple drawing.",
+      "focus": "balanced"
     },
-    "game-designer-developer": {
-      "intro": "Since you love blending art, coding, and game mechanics to make interactive things people can play with, here are 8 great real-world opportunities to explore this year.",
-      "items": [
+    "creative-technologist": {
+      "pathTitle": "Creative Technologist & AI Media Specialist Roadmap",
+      "overview": "This roadmap blends your natural drawing and video editing skills with coding to build engaging apps, games, and AI media. It balances your school academics in Class 11-12 with hands-on creative experiments and design entrance prep so you can launch your own creative studio.",
+      "phases": [
         {
-          "id": "gmtk-game-jam",
-          "title": "GMTK Game Jam",
-          "type": "hackathon",
-          "organizer": "Game Maker's Toolkit (itch.io)",
-          "description": "A massive 48-hour global game-making hackathon where you design and code a playable game from scratch around a surprise creative design prompt.",
-          "eligibility": "Open to creators and students of all ages worldwide; beginners can work solo or in teams.",
-          "deadline": "",
-          "deadlineText": "Usually runs every year around July or August; check itch.io for announcements",
-          "link": "https://itch.io/jams",
-          "matchReason": "Perfect for your love of rapid hands-on prototyping, game mechanics, and visual art.",
-          "location": "Online"
+          "id": "phase-this-month",
+          "title": "This month",
+          "timeframe": "Next 30 days",
+          "horizon": "short",
+          "summary": "Try creative coding and test generative AI tools while sketching ideas for your very first interactive digital mini-project.",
+          "milestones": [
+            {
+              "id": "learn-p5js-basics",
+              "title": "Learn visual coding with p5.js",
+              "detail": "Understand how to draw shapes, mix colours, and respond to mouse clicks using simple JavaScript.",
+              "type": "skill",
+              "duration": "2 weeks",
+              "resource": "The Coding Train YouTube channel by Daniel Shiffman",
+              "points": 20
+            },
+            {
+              "id": "explore-generative-ai-media",
+              "title": "Experiment with AI image and video tools",
+              "detail": "Practice writing text prompts to generate concept art and storyboard a 10-second video clip.",
+              "type": "skill",
+              "duration": "1 week",
+              "resource": "freeCodeCamp prompt engineering video tutorials",
+              "points": 15
+            },
+            {
+              "id": "build-interactive-poster",
+              "title": "Build your first interactive digital poster",
+              "detail": "Combine your hand-drawn sketches with p5.js code so the visual reacts whenever a user moves the mouse.",
+              "type": "project",
+              "duration": "1 week",
+              "resource": "OpenProcessing online creative coding community",
+              "points": 30
+            }
+          ]
         },
         {
-          "id": "iris-national-fair",
-          "title": "IRIS National Fair",
-          "type": "competition",
-          "organizer": "Department of Science and Technology (DST) India",
-          "description": "India's premier research and technology challenge where you can showcase original student-built software, AI tools, or interactive media projects.",
-          "eligibility": "Indian school students aged 10 to 17 (Classes 5 to 12).",
-          "deadline": "",
-          "deadlineText": "Applications typically open between June and August; check the official site",
-          "link": "https://www.irisnationalfair.org",
-          "matchReason": "Lets you build a creative digital prototype and compete nationally at the intersection of technology and design.",
-          "location": "Online / Hybrid"
+          "id": "phase-class-11-12",
+          "title": "Class 11-12",
+          "timeframe": "2 years",
+          "horizon": "short",
+          "summary": "Study MPC with Computer Science while building design entrance aptitude and crafting your personal creative portfolio.",
+          "milestones": [
+            {
+              "id": "complete-class-12-mpc",
+              "title": "Pass Class 12 with MPC and Computer Science",
+              "detail": "Build a strong foundation in Mathematics, Physics, and Python programming through your board syllabus.",
+              "type": "qualification",
+              "duration": "2 years",
+              "resource": "NCERT textbooks and Khan Academy",
+              "points": 40
+            },
+            {
+              "id": "prep-uceed-nid-exams",
+              "title": "Prepare for UCEED and NID DAT design exams",
+              "detail": "Sharpen your observation, perspective sketching, and visual problem-solving skills for top design institutes.",
+              "type": "exam",
+              "duration": "1 year",
+              "resource": "UCEED official website past question papers and Kaphal Studio tutorials",
+              "points": 35
+            },
+            {
+              "id": "earn-python-certificate",
+              "title": "Earn a foundational Python certification",
+              "detail": "Learn core programming logic to automate media tasks and prepare for AI development.",
+              "type": "certification",
+              "duration": "8 weeks",
+              "resource": "Programming for Everybody on Coursera or NPTEL Joy of Computing using Python",
+              "points": 25
+            },
+            {
+              "id": "create-mini-game-project",
+              "title": "Build a playable 2D game prototype",
+              "detail": "Design original game characters, record sound effects, and write the gameplay code in Godot or Unity.",
+              "type": "project",
+              "duration": "2 months",
+              "resource": "Brackeys archive and Clear Code channel on YouTube",
+              "points": 45
+            }
+          ]
         },
         {
-          "id": "hdfc-parivartan-ecss",
-          "title": "HDFC Bank Parivartan's ECSS Programme",
-          "type": "scholarship",
-          "organizer": "HDFC Bank",
-          "description": "An annual merit-cum-means scholarship programme that helps Class 11 and 12 school students cover schooling and skill-building costs.",
-          "eligibility": "Students studying in Classes 11–12 in recognized Indian schools with family income criteria.",
-          "deadline": "",
-          "deadlineText": "Applications usually open around July to September; check Buddy4Study or the official portal",
-          "link": "https://www.hdfcbank.com",
-          "matchReason": "Helps support your school fees and digital tools as you prepare for design and computing streams.",
-          "location": "Online"
+          "id": "phase-after-class-12",
+          "title": "After Class 12",
+          "timeframe": "Years 1 to 3",
+          "horizon": "long",
+          "summary": "Pursue an interdisciplinary degree in Interaction Design or Creative Computing while freelancing and collaborating.",
+          "milestones": [
+            {
+              "id": "join-interactive-design-degree",
+              "title": "Enroll in a B.Des in Interactive Media or B.Tech in Computer Science",
+              "detail": "Gain deep hands-on training in user experience, generative media, and digital software design.",
+              "type": "qualification",
+              "duration": "4 years",
+              "resource": "Central and state design colleges via UCEED, NID, or JEE",
+              "points": 50
+            },
+            {
+              "id": "take-ai-media-internship",
+              "title": "Complete a design and creative tech internship",
+              "detail": "Work with a gaming studio, design agency, or tech startup to build user interfaces and interactive visuals.",
+              "type": "experience",
+              "duration": "3 months",
+              "resource": "Internshala and college placement cell",
+              "points": 35
+            },
+            {
+              "id": "publish-interactive-app-case-study",
+              "title": "Publish a mobile app or game case study",
+              "detail": "Document your user research, wireframes, code, and user feedback into a polished public case study.",
+              "type": "project",
+              "duration": "6 months",
+              "resource": "Behance and GitHub Pages",
+              "points": 40
+            }
+          ]
         },
         {
-          "id": "iit-bombay-techfest-workshops",
-          "title": "Techfest Interactive Workshops",
-          "type": "workshop",
-          "organizer": "IIT Bombay",
-          "description": "Hands-on guided technical workshops hosted alongside Asia's largest student tech festival covering AI, Python game logic, and 3D design.",
-          "eligibility": "Open to high school students and college undergraduates across India.",
-          "deadline": "2026-12-20",
-          "deadlineText": "Approx. 20 Dec 2026",
-          "link": "https://techfest.org",
-          "matchReason": "Matches your preference to jump directly into a project and learn technology by doing.",
-          "location": "Mumbai / Online"
-        },
-        {
-          "id": "aim-sip-internship",
-          "title": "AIM Student Innovator Programme (SIP)",
-          "type": "internship",
-          "organizer": "Atal Innovation Mission, NITI Aayog",
-          "description": "An incubation-style student internship programme where top school innovators get mentorship from tech companies to polish their interactive tech prototypes.",
-          "eligibility": "School students in Classes 6 to 12 who submit qualifying prototypes through the ATL Marathon challenge.",
-          "deadline": "",
-          "deadlineText": "Project selection runs through ATL Marathon from November to January; check the official site",
-          "link": "https://aim.gov.in",
-          "matchReason": "Matches your ambition to build a real product and learn how to launch your own tech venture in five years.",
-          "location": "Hybrid"
-        },
-        {
-          "id": "ico-informatics-olympiad",
-          "title": "Indian Computing Olympiad (ZCO / ZIO)",
-          "type": "olympiad",
-          "organizer": "Indian Association for Research in Computing Science (IARCS)",
-          "description": "The national algorithmic computing and problem-solving competition that selects India's team for the International Olympiad in Informatics.",
-          "eligibility": "School students enrolled up to Class 12 across any recognized board in India.",
-          "deadline": "",
-          "deadlineText": "Registrations open around September to October each year; check iarcs.org.in",
-          "link": "https://www.iarcs.org.in/ico/",
-          "matchReason": "Builds the sharp algorithmic thinking and maths intuition needed to code complex game engines and interactive logic.",
-          "location": "Test centres across India"
-        },
-        {
-          "id": "nid-creative-ignite",
-          "title": "NID Design Aptitude Preparation Workshops",
-          "type": "workshop",
-          "organizer": "Design Educators & NID Design Community",
-          "description": "Foundational creative sketching and storyboarding masterclasses designed to teach visual layout, human interaction, and design thinking for high schoolers.",
-          "eligibility": "Students in Classes 10, 11, and 12 exploring creative design entrance exams.",
-          "deadline": "",
-          "deadlineText": "Conducted in batches throughout summer and winter; check official community notifications",
-          "link": "https://www.nid.edu",
-          "matchReason": "Builds on your standout skill in sketching and visual ideation for character and interface design.",
-          "location": "Online"
-        },
-        {
-          "id": "atl-marathon",
-          "title": "Atal Tinkering Marathon",
-          "type": "competition",
-          "organizer": "Atal Innovation Mission, NITI Aayog",
-          "description": "A national innovation challenge where teams of school students identify real-world problems and construct working technology solutions.",
-          "eligibility": "Teams of students in Classes 6 to 12 from any recognized school in India.",
-          "deadline": "",
-          "deadlineText": "Usually closes around January; check the official ATL portal for exact cycle dates",
-          "link": "https://aim.gov.in",
-          "matchReason": "Directly feeds your desire to sketch out creative ideas and turn them into functional technology tools people can use.",
-          "location": "Online"
+          "id": "phase-years-1-5",
+          "title": "Years 1-5",
+          "timeframe": "Years 3 to 5",
+          "horizon": "long",
+          "summary": "Work on commercial interactive projects, build your industry reputation, and lay the groundwork for your own indie studio.",
+          "milestones": [
+            {
+              "id": "work-as-creative-technologist",
+              "title": "Work as a Creative Technologist or UI/UX Game Designer",
+              "detail": "Lead real-world interactive projects and earn between 6 to 12 Lakhs rupees per year in the industry.",
+              "type": "experience",
+              "duration": "2 years",
+              "resource": "LinkedIn jobs and angel.co startup networks",
+              "points": 40
+            },
+            {
+              "id": "launch-indie-creative-studio",
+              "title": "Launch your own indie game and app studio",
+              "detail": "Team up with fellow creators to publish your own digital products and take on boutique client projects.",
+              "type": "project",
+              "duration": "1 year",
+              "resource": "Startup India portal and itch.io indie creator platform",
+              "points": 50
+            },
+            {
+              "id": "master-advanced-generative-ai",
+              "title": "Master custom AI pipelines and real-time 3D",
+              "detail": "Learn to fine-tune open-source AI models and combine them with 3D engines for next-generation visuals.",
+              "type": "skill",
+              "duration": "6 months",
+              "resource": "Hugging Face tutorials and Blender open-source community",
+              "points": 30
+            }
+          ]
         }
-      ]
-    },
-    "creative-tech-entrepreneur": {
-      "intro": "Since you love combining design, code, and building real products people can use, here are 8 exciting opportunities across hackathons, competitions, scholarships, and hands-on workshops to kickstart your tech founder journey.",
-      "items": [
+      ],
+      "alternatives": [
         {
-          "id": "atal-tinkering-marathon",
-          "title": "ATL Marathon (Atal Tinkering Innovation Challenge)",
-          "type": "hackathon",
-          "organizer": "Atal Innovation Mission, NITI Aayog",
-          "description": "A nationwide innovation hackathon where school teams identify community problems, design creative prototypes using tech, and pitch functional solutions.",
-          "eligibility": "Students in Classes 6 to 12 enrolled in recognized schools across India.",
-          "deadline": "",
-          "deadlineText": "Applications usually open between October and January; check the official site",
-          "link": "https://aim.gov.in",
-          "matchReason": "Directly matches your drive to jump into projects, sketch out ideas, and build tech that people can see and use.",
-          "location": "Online"
+          "title": "UI/UX & Product Designer",
+          "why": "Focuses heavily on visual design, sketching user flows, and making apps intuitive, while still collaborating with tech teams.",
+          "stream": "MPC, MEC, or Arts with Design foundation"
         },
         {
-          "id": "iris-national-fair",
-          "title": "IRIS National Science Fair",
-          "type": "competition",
-          "organizer": "Department of Science and Technology (DST) & EXSE",
-          "description": "A prestigious research and innovation competition where students showcase original tech, software, AI, or hardware projects to represent India globally at ISEF.",
-          "eligibility": "Indian school students aged 10 to 17 (Classes 5 to 12).",
-          "deadline": "",
-          "deadlineText": "Submissions typically open in June and close around September; check the official site",
-          "link": "https://www.irisnationalfair.org",
-          "matchReason": "Perfect for your ambition of starting your own venture and creating breakthrough AI or creative technology.",
-          "location": "Online"
+          "title": "Indie Game Developer",
+          "why": "Combines your love for art, coding, and storytelling to build playable worlds and apps that players love.",
+          "stream": "MPC with Computer Science"
         },
         {
-          "id": "hdfc-parivartan-scholarship",
-          "title": "HDFC Bank Parivartan's ECSS Programme",
-          "type": "scholarship",
-          "organizer": "HDFC Bank",
-          "description": "A merit-cum-need scholarship providing financial aid of ₹15,000 to ₹18,000 for Class 11 and 12 school education expenses and digital tools.",
-          "eligibility": "Students entering Class 11 or 12 with at least 55% marks and family income under ₹2.5 lakh per year.",
-          "deadline": "2027-09-30",
-          "deadlineText": "Approx. 30 Sep 2027",
-          "link": "https://www.hdfcbank.com",
-          "matchReason": "Ensures you get financial backing to fund books, computing courses, and supplies as you move into senior secondary school.",
-          "location": "Online"
-        },
-        {
-          "id": "tcs-young-innovator-workshops",
-          "title": "TCS goIT Student Technology Program",
-          "type": "workshop",
-          "organizer": "Tata Consultancy Services (TCS)",
-          "description": "An interactive digital design and prototyping workshop that teaches design thinking, user experience design, wireframing, and basic app innovation.",
-          "eligibility": "School students in Classes 8 to 12 across India.",
-          "deadline": "",
-          "deadlineText": "Rolling cohorts through partner schools; check the official site",
-          "link": "https://www.tcs.com",
-          "matchReason": "Connects your talent for drawing and designing directly with technology problem-solving and app wireframing.",
-          "location": "Online"
-        },
-        {
-          "id": "open-source-internship-gsoc-prep",
-          "title": "FOSS Youth Mentorship & Contributor Sprint",
-          "type": "internship",
-          "organizer": "FOSS United",
-          "description": "A hands-on remote project programme where young developers and designers contribute UI/UX designs, code, or documentation to open-source software under experienced mentors.",
-          "eligibility": "Open to all students with basic coding or design skills (no minimum degree required).",
-          "deadline": "",
-          "deadlineText": "Cohort calls run periodically throughout the year; check the official site",
-          "link": "https://fossunited.org",
-          "matchReason": "Gives you real product experience to learn by doing, letting you see your creative designs and code shipped to real users.",
-          "location": "Online"
-        },
-        {
-          "id": "indian-computing-olympiad",
-          "title": "Zonal Informatics Olympiad (Indian Computing Olympiad)",
-          "type": "olympiad",
-          "organizer": "Indian Association for Research in Computing Science (IARCS)",
-          "description": "The national algorithmic thinking contest testing logic, problem-solving, and maths concepts that leads to team selection for the International Olympiad in Informatics.",
-          "eligibility": "School students enrolled in any class up to Class 12.",
-          "deadline": "2027-11-15",
-          "deadlineText": "Approx. 15 Nov 2027",
-          "link": "https://www.iarcs.org.in/ico",
-          "matchReason": "Challenges your interest in computer science and logical maths without requiring heavy rote memorisation.",
-          "location": "Multiple Cities across India"
-        },
-        {
-          "id": "inspire-awards-manak",
-          "title": "INSPIRE Awards - MANAK",
-          "type": "competition",
-          "organizer": "Department of Science and Technology (DST) & National Innovation Foundation",
-          "description": "A national initiative where students submit original tech or social gadget ideas; shortlisted entries receive ₹10,000 direct funding to build a working prototype.",
-          "eligibility": "Students in Classes 6 to 12 (nominated via their school authority).",
-          "deadline": "2027-09-15",
-          "deadlineText": "Approx. 15 Sep 2027",
-          "link": "https://www.inspireawards-dst.gov.in",
-          "matchReason": "Matches your instinct to sketch practical options to problems and turn sketches into working models.",
-          "location": "Online"
-        },
-        {
-          "id": "smart-india-hackathon-junior",
-          "title": "Smart India Hackathon (Junior Edition)",
-          "type": "hackathon",
-          "organizer": "Ministry of Education Innovation Cell & AICTE",
-          "description": "India's premier school-level nationwide hackathon where student teams design and code software or hardware solutions for government and industry problem statements.",
-          "eligibility": "School students from Classes 6 to 12 forming teams with their school teacher/mentor.",
-          "deadline": "",
-          "deadlineText": "Registrations typically open in July or August; check the official site",
-          "link": "https://sih.gov.in",
-          "matchReason": "Provides a real launchpad to pitch innovative AI and design solutions in front of top industry judges.",
-          "location": "Online"
+          "title": "Motion Graphics & AI Video Artist",
+          "why": "Lets you focus on video editing, 3D animations, and AI visual effects for films, music videos, and digital marketing.",
+          "stream": "Any stream with a diploma or degree in Animation and VFX"
         }
-      ]
+      ],
+      "encouragement": "Your blend of coding brain and artist eyes is rare, so keep building what you imagine!",
+      "focus": "balanced"
     }
   },
   "weekly": {
-    "focus": "Figma layout tools and building your first clean mobile screen",
-    "skills": [
+    "theme": "First steps in Godot and GDScript movement",
+    "motivation": "Ananya, every great indie studio begins with a single playable character moving across the screen, and you are building yours this week.",
+    "tasks": [
       {
-        "title": "Frames and Auto Layout in Figma",
-        "why": "Auto Layout lets buttons and cards resize neatly just like real apps.",
-        "how": "Open figma.com, create a phone frame, make three buttons with text and icons, and turn on Auto Layout to set even padding.",
+        "id": "install-godot-setup",
+        "kind": "learn",
+        "title": "Install Godot 4 and set up your workspace",
+        "why": "Your milestone is to master GDScript basics, and Godot is lightweight, free, and beginner friendly.",
+        "action": "Download Godot 4 engine from godotengine.org and create a new empty 2D project named MyFirstGame.",
+        "minutes": 30
+      },
+      {
+        "id": "gdscript-syntax-basics",
+        "kind": "learn",
+        "title": "Learn variables and functions in GDScript",
+        "why": "Since you like coding and learn fastest by doing, writing simple scripts will connect your math logic to game controls.",
+        "action": "Watch a 20-minute beginner GDScript tutorial on YouTube and write a basic script that prints messages to the console.",
+        "minutes": 45
+      },
+      {
+        "id": "sketch-player-sprite",
+        "kind": "learn",
+        "title": "Draw your main character sprite in Piskel",
+        "why": "People know you are great at drawing, so creating your own 2D art makes this game truly yours.",
+        "action": "Open the free web tool piskelapp.com and draw a 32x32 pixel character with 2 simple animation frames, then export as PNG.",
         "minutes": 60
       },
       {
-        "title": "Digital Wireframing",
-        "why": "Wireframing turns your quick paper sketches into clear digital app structures before adding colors.",
-        "how": "Pick your favorite music app, draw 3 main screens in black, white, and grey using simple boxes and text labels.",
-        "minutes": 60
+        "id": "script-player-movement",
+        "kind": "project",
+        "title": "Make your custom character walk with arrow keys",
+        "why": "You want to build games people love playing, and smooth player movement is the foundation of fun mechanics.",
+        "action": "Attach a CharacterBody2D node in Godot, import your sprite, and write GDScript code to move the character left, right, up, and down.",
+        "minutes": 90
+      },
+      {
+        "id": "explore-gmtk-game-jam",
+        "kind": "opportunity",
+        "title": "Explore beginner game jams on itch.io",
+        "why": "To start your own indie studio in 5 years, joining free community game jams is the best way to get real feedback.",
+        "action": "Go to itch.io/jams, browse the upcoming beginner jams like GMTK or Mini Jam, and bookmark one to enter later this year.",
+        "minutes": 30
       }
     ],
-    "project": {
-      "title": "AI Study Buddy Mobile Screen",
-      "goal": "Design a clean, functional mobile home screen for an AI homework companion using Figma.",
-      "steps": [
-        "1. Sketch 2 layout ideas on paper showing a search bar, an AI prompt card, and recent questions.",
-        "2. Set up an iPhone screen frame in Figma and add your chosen color palette of 2 primary colors.",
-        "3. Build the header, user prompt input card, and navigation bar using Auto Layout components.",
-        "4. Export the screen as a PNG and write a two-sentence note explaining what problem it solves for a student."
-      ],
-      "timeNeeded": "2.5 hours",
-      "share": "Figma Community or the Behance Student Showcase"
+    "projectStep": {
+      "title": "Playable 2D Character Controller",
+      "detail": "Import your custom pixel art sprite into Godot and program four-direction movement using GDScript. Test running your character across an open screen with zero errors.",
+      "share": "Record a 10-second screen video of your character moving and share it on the CareerOS community feed or with a friend."
     },
-    "opportunity": {
-      "title": "Unstop Student UI/UX Design Challenges",
-      "why": "It lets school students practice solving real app briefs and build portfolio projects alongside other Indian creators.",
-      "action": "Create a free student profile on unstop.com, search for open UI/UX design challenges, and bookmark one beginner-friendly contest.",
-      "deadline": "Rolling entries every month (check specific challenge pages on unstop.com)"
-    },
-    "encouragement": "Ananya, your natural love for both art and technology makes product design an incredible superpower for you."
+    "nextAfterDone": "Tick off your first milestone on CareerOS and get ready to add collision boxes and walls to your game screen next week."
   }
 };

@@ -1,554 +1,743 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "wouter";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  Briefcase,
   Check,
-  RotateCcw,
+  ChevronRight,
+  Compass,
+  GraduationCap,
+  Lightbulb,
+  RefreshCw,
+  Rocket,
   Sparkles,
+  TrendingUp,
   Wand2,
 } from "lucide-react";
-import { DEMO_STUDENT, QUIZ, buildAnswers, type DiscoveryResult } from "@shared/career";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "wouter";
+import {
+  PolarAngleAxis,
+  PolarGrid,
+  PolarRadiusAxis,
+  Radar,
+  RadarChart,
+  ResponsiveContainer,
+} from "recharts";
+import { ProgressRing } from "@/components/ProgressRing";
+import { Thinking } from "@/components/Thinking";
 import { trpc } from "@/lib/trpc";
-import { errorMessage } from "@/lib/errors";
 import { useProfile } from "@/lib/profile";
-import { PageHeader, StarMark, Wordmark } from "@/components/kit";
-import { ErrorCard, LoadingCard } from "@/components/States";
-import { PathCard } from "@/components/PathCard";
+import {
+  DEMO_STUDENT,
+  QUIZ,
+  buildAnswers,
+  type CareerPath,
+  type StudentAnswers,
+} from "@shared/career";
+import { cn } from "@/lib/utils";
+import { celebrate } from "@/lib/celebrate";
 
-type Mode = "intro" | "quiz" | "loading" | "error" | "results";
-
-const LOADING_STEPS = [
-  "Reading your answers closely…",
-  "Matching your interests and strengths…",
-  "Checking which streams fit in India…",
-  "Finding an emerging career that suits you…",
-  "Writing your three paths…",
-];
-
-export default function Discover() {
-  const { profile, update, answeredCount, startDemo, reset } = useProfile();
-  const [, setLocation] = useLocation();
-  const [mode, setMode] = useState<Mode>(profile.discovery ? "results" : "intro");
-  const [step, setStep] = useState(0);
-  const [picks, setPicks] = useState<Record<string, string[]>>(profile.answers);
-  const [name, setName] = useState(profile.name);
-  const [error, setError] = useState<string | null>(null);
-  const advanceTimer = useRef<number | null>(null);
-  const lockedRef = useRef(false);
-
-  const discover = trpc.career.discover.useMutation();
-
-  function clearTimer() {
-    if (advanceTimer.current !== null) {
-      window.clearTimeout(advanceTimer.current);
-      advanceTimer.current = null;
-    }
-    lockedRef.current = false;
-  }
-
-  useEffect(() => () => clearTimer(), []);
+/** Animated number that counts up when it enters the screen. */
+function useCountUp(target: number, duration = 1200) {
+  const [value, setValue] = useState(0);
+  const started = useRef(false);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [mode, step]);
+    if (started.current) return;
+    started.current = true;
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setValue(Math.round(target * eased));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [target, duration]);
 
-  const firstUnanswered = useMemo(() => {
-    const index = QUIZ.findIndex(q => (profile.answers[q.id]?.length ?? 0) === 0);
-    return index === -1 ? 0 : index;
-  }, [profile.answers]);
+  return value;
+}
 
-  function runDiscover(nextName: string, nextPicks: Record<string, string[]>, demo: boolean) {
-    setError(null);
-    setMode("loading");
-    discover.mutate(
-      { name: nextName, answers: buildAnswers(nextPicks), demo },
-      {
-        onSuccess: (data: DiscoveryResult) => {
-          update(p => ({
-            ...p,
-            discovery: data,
-            chosenPathId: null,
-            roadmaps: {},
-            opportunities: {},
-            weekly: null,
-            notes: [],
-          }));
-          setMode("results");
-        },
-        onError: err => {
-          setError(errorMessage(err));
-          setMode("error");
-        },
-      }
-    );
-  }
-
-  function startQuiz() {
-    const cleanName = name.trim().slice(0, 40);
-    update(p => ({ ...p, name: cleanName }));
-    if (answeredCount === QUIZ.length) {
-      runDiscover(cleanName, picks, false);
-      return;
-    }
-    setStep(firstUnanswered);
-    setMode("quiz");
-  }
-
-  function startDemoJourney() {
-    if (
-      profile.discovery &&
-      !profile.demo &&
-      !window.confirm(
-        "Start the demo student? This replaces the answers and progress saved on this device."
-      )
-    ) {
-      return;
-    }
-    clearTimer();
-    const demoPicks: Record<string, string[]> = {};
-    DEMO_STUDENT.answers.forEach(a => {
-      demoPicks[a.qid] = [...a.picks];
-    });
-    setPicks(demoPicks);
-    setName(DEMO_STUDENT.name);
-    startDemo();
-    runDiscover(DEMO_STUDENT.name, demoPicks, true);
-  }
-
-  function chooseOption(value: string) {
-    if (lockedRef.current) return;
-    const question = QUIZ[step];
-    const current = picks[question.id] ?? [];
-    let next: string[];
-    if (question.multi) {
-      next = current.includes(value)
-        ? current.filter(v => v !== value)
-        : current.length >= (question.maxPicks ?? 3)
-          ? current
-          : [...current, value];
-    } else {
-      next = [value];
-    }
-    setPicks({ ...picks, [question.id]: next });
-
-    if (!question.multi) {
-      const nextPicks = { ...picks, [question.id]: next };
-      lockedRef.current = true;
-      advanceTimer.current = window.setTimeout(() => {
-        advanceTimer.current = null;
-        advance(nextPicks);
-      }, 220);
-    }
-  }
-
-  function advance(currentPicks = picks) {
-    clearTimer();
-    const question = QUIZ[step];
-    if (!(currentPicks[question.id]?.length > 0)) return;
-    const merged = { ...currentPicks };
-    update(p => ({ ...p, answers: merged, demo: false }));
-    if (step === QUIZ.length - 1) {
-      runDiscover(name.trim(), merged, false);
-      return;
-    }
-    setStep(s => Math.min(QUIZ.length - 1, s + 1));
-  }
-
-  function retake() {
-    update(p => ({
-      ...p,
-      answers: {},
-      discovery: null,
-      chosenPathId: null,
-      roadmaps: {},
-      opportunities: {},
-      completed: {},
-      weekly: null,
-      notes: [],
-      chat: [],
-      reminders: [],
-      demo: false,
-    }));
-    setPicks({});
-    setStep(0);
-    setMode("intro");
-  }
-
-  // ---------------------------------------------------------------- intro
-  if (mode === "intro") {
-    return (
-      <div className="app-column px-4 safe-bottom">
-        <div className="flex items-center justify-between pt-5">
-          <Wordmark className="text-[1.15rem]" />
-          {profile.discovery ? null : (
-            <button
-              type="button"
-              onClick={startDemoJourney}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-[0.72rem] font-bold text-primary ring-1 ring-border backdrop-blur transition active:scale-95"
-            >
-              <Wand2 className="h-3.5 w-3.5" /> Demo student
-            </button>
-          )}
-        </div>
-
-        <section className="relative mt-6 overflow-hidden rounded-[1.8rem] bg-gradient-to-br from-[#3E3AAE] via-[#5B5BD6] to-[#8B7CF6] p-6 text-white shadow-[0_30px_60px_-30px_rgba(62,58,174,0.9)]">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-10 -top-16 h-52 w-52 rounded-full bg-white/15 blur-2xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-[#A78BFA]/40 blur-2xl"
-          />
-          <div className="relative">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[0.66rem] font-bold uppercase tracking-[0.14em] backdrop-blur">
-              <Sparkles className="h-3 w-3" /> For Class 10 graduates
-            </span>
-            <h1 className="mt-4 text-[2rem] font-extrabold leading-[1.08] tracking-tight">
-              “I don't know what career to choose.”
-            </h1>
-            <p className="mt-3 text-[0.92rem] leading-relaxed text-white/85">
-              You don't need to know yet. Ten quick questions, three paths that actually fit you, and
-              one clear next step — today.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2 text-[0.7rem] font-semibold">
-              {["10 questions", "3 paths", "1 weekly plan"].map(label => (
-                <span key={label} className="rounded-full bg-white/15 px-2.5 py-1 backdrop-blur">
-                  {label}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="glass-card mt-4 p-5">
-          <label htmlFor="student-name" className="text-sm font-bold text-foreground">
-            What should I call you?
-          </label>
-          <input
-            id="student-name"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            placeholder="Your first name (optional)"
-            maxLength={40}
-            className="mt-2 w-full rounded-xl border border-input bg-white px-4 py-3 text-[0.95rem] outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
-          />
-          <button
-            type="button"
-            onClick={startQuiz}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-[#7C6CF6] px-4 py-3.5 text-[0.95rem] font-bold text-white shadow-[0_14px_30px_-14px_rgba(91,91,214,0.95)] transition active:scale-[0.99]"
-          >
-            {answeredCount === QUIZ.length
-              ? "See my career paths"
-              : answeredCount > 0
-                ? `Continue my quiz (${answeredCount}/10 done)`
-                : "Start discovering"}
-            <ArrowRight className="h-4 w-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={startDemoJourney}
-            className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F3F0FF] px-4 py-3 text-[0.85rem] font-bold text-primary ring-1 ring-[#DCD6FF] transition active:scale-[0.99]"
-          >
-            <Wand2 className="h-4 w-4" /> Demo student — see the full journey instantly
-          </button>
-
-          <p className="mt-3 text-center text-[0.7rem] leading-relaxed text-muted-foreground">
-            Your answers stay on this device. Nothing is shared without you.
-          </p>
-        </section>
-
-        <section className="mt-5 grid grid-cols-3 gap-2">
-          {[
-            { emoji: "🧭", title: "Discover", text: "What fits you" },
-            { emoji: "🗺️", title: "Roadmap", text: "Step by step" },
-            { emoji: "🤖", title: "Agent", text: "Weekly nudges" },
-          ].map(item => (
-            <div key={item.title} className="rounded-2xl bg-white/70 p-3 text-center ring-1 ring-white">
-              <div className="text-xl" aria-hidden="true">
-                {item.emoji}
-              </div>
-              <p className="mt-1 text-[0.76rem] font-bold text-foreground">{item.title}</p>
-              <p className="text-[0.66rem] text-muted-foreground">{item.text}</p>
-            </div>
-          ))}
-        </section>
-      </div>
-    );
-  }
-
-  // ---------------------------------------------------------------- quiz
-  if (mode === "quiz") {
-    const question = QUIZ[step];
-    const selected = picks[question.id] ?? [];
-    const atMax = question.multi && selected.length >= (question.maxPicks ?? 3);
-    const progress = Math.round((step / QUIZ.length) * 100);
-
-    return (
-      <div className="app-column px-4 safe-bottom">
-        <div className="flex items-center justify-between pt-5">
-          <button
-            type="button"
-            onClick={() => {
-              clearTimer();
-              if (step === 0) setMode("intro");
-              else setStep(s => s - 1);
-            }}
-            className="inline-flex items-center gap-1 rounded-full bg-white/80 px-3 py-1.5 text-[0.72rem] font-bold text-foreground/70 ring-1 ring-border backdrop-blur"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Back
-          </button>
-          <Wordmark className="text-[0.95rem]" />
-        </div>
-
-        <div className="mt-5">
-          <div className="flex items-center justify-between text-[0.7rem] font-bold">
-            <span className="uppercase tracking-[0.14em] text-primary/80">
-              Question {step + 1} of {QUIZ.length}
-            </span>
-            <span className="text-muted-foreground">{progress}%</span>
-          </div>
-          <div
-            className="mt-2 h-2 overflow-hidden rounded-full bg-[#E9E5FA]"
-            role="progressbar"
-            aria-valuenow={step}
-            aria-valuemin={1}
-            aria-valuemax={QUIZ.length}
-            aria-label="Quiz progress"
-          >
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-primary via-[#7C6CF6] to-secondary transition-all duration-500"
-              style={{ width: `${Math.max(progress, 6)}%` }}
-            />
-          </div>
-        </div>
-
-        <div key={question.id} className="animate-fade-up">
-          <div className="mt-6 flex items-start gap-3">
-            <span
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#EFECFF] to-white text-xl ring-1 ring-white"
-              aria-hidden="true"
-            >
-              {question.emoji}
-            </span>
-            <div>
-              <h2
-                id={`quiz-${question.id}`}
-                className="text-[1.28rem] font-extrabold leading-tight tracking-tight text-foreground"
-              >
-                {question.title}
-              </h2>
-              <p className="mt-1 text-[0.78rem] leading-snug text-muted-foreground">{question.hint}</p>
-            </div>
-          </div>
-
-          <div
-            className="mt-4 space-y-2"
-            role="group"
-            aria-labelledby={`quiz-${question.id}`}
-          >
-            {question.options.map(option => {
-              const isSelected = selected.includes(option.value);
-              const disabled = !isSelected && atMax;
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => chooseOption(option.value)}
-                  aria-pressed={isSelected}
-                  disabled={disabled}
-                  className={`flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left transition-all duration-150 ${
-                    isSelected
-                      ? "border-primary/60 bg-[#F1EEFF] shadow-[0_8px_20px_-14px_rgba(91,91,214,0.9)]"
-                      : "border-border bg-white/85 hover:border-primary/30 hover:bg-white"
-                  } ${disabled ? "opacity-45" : "active:scale-[0.99]"}`}
-                >
-                  <span className="text-lg" aria-hidden="true">
-                    {option.emoji ?? "•"}
-                  </span>
-                  <span
-                    className={`flex-1 text-[0.86rem] font-semibold leading-snug ${
-                      isSelected ? "text-primary" : "text-foreground/85"
-                    }`}
-                  >
-                    {option.label}
-                  </span>
-                  <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition ${
-                      isSelected ? "border-primary bg-primary text-white" : "border-[#D6D1EC]"
-                    }`}
-                  >
-                    {isSelected ? <Check className="h-3 w-3" strokeWidth={3} /> : null}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {question.multi ? (
-            <p className="mt-2 text-center text-[0.7rem] text-muted-foreground">
-              Pick up to {question.maxPicks ?? 3} · {selected.length} chosen
-            </p>
-          ) : null}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => advance()}
-          disabled={selected.length === 0}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary to-[#7C6CF6] px-4 py-3.5 text-[0.95rem] font-bold text-white shadow-[0_14px_30px_-14px_rgba(91,91,214,0.95)] transition enabled:active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {step === QUIZ.length - 1 ? "Finish and see my paths" : "Next question"}
-          <ArrowRight className="h-4 w-4" />
-        </button>
-      </div>
-    );
-  }
-
-  // ---------------------------------------------------------------- loading / error
-  if (mode === "loading" || discover.isPending) {
-    return (
-      <div className="app-column px-4 safe-bottom pt-10">
-        <LoadingCard title="Your AI mentor is thinking…" steps={LOADING_STEPS} />
-        <p className="mt-4 text-center text-[0.74rem] leading-relaxed text-muted-foreground">
-          This usually takes 10–30 seconds. Keep this screen open — we'll save the result.
-        </p>
-      </div>
-    );
-  }
-
-  if (mode === "error") {
-    return (
-      <div className="app-column px-4 safe-bottom pt-10">
-        <ErrorCard
-          message={error ?? "We couldn't build your paths just now."}
-          onRetry={() => runDiscover(name.trim(), picks, profile.demo)}
-        />
-        <button
-          type="button"
-          onClick={() => setMode(answeredCount === QUIZ.length ? "quiz" : "intro")}
-          className="mt-3 w-full rounded-xl bg-white px-4 py-3 text-sm font-bold text-foreground/80 ring-1 ring-border"
-        >
-          Go back — my answers are saved
-        </button>
-      </div>
-    );
-  }
-
-  // ---------------------------------------------------------------- results
-  const discovery = profile.discovery;
-  if (!discovery) {
-    return (
-      <div className="app-column px-4 safe-bottom pt-10">
-        <ErrorCard
-          message="Your paths aren't here yet."
-          onRetry={() => setMode("intro")}
-          retryLabel="Start again"
-        />
-      </div>
-    );
-  }
-
+function MatchBadge({ score }: { score: number }) {
+  const shown = useCountUp(score);
   return (
-    <div className="app-column px-4 safe-bottom">
-      <div className="flex items-center justify-between pt-5">
-        <Wordmark className="text-[1.05rem]" />
-        <button
-          type="button"
-          onClick={retake}
-          className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-[0.7rem] font-bold text-muted-foreground ring-1 ring-border backdrop-blur"
-        >
-          <RotateCcw className="h-3.5 w-3.5" /> Retake
-        </button>
+    <div className="relative grid h-16 w-16 shrink-0 place-items-center">
+      <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="var(--track)" strokeWidth="5" />
+        <motion.circle
+          cx="32"
+          cy="32"
+          r="27"
+          fill="none"
+          stroke="url(#match-grad)"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={2 * Math.PI * 27}
+          initial={{ strokeDashoffset: 2 * Math.PI * 27 }}
+          animate={{ strokeDashoffset: 2 * Math.PI * 27 * (1 - score / 100) }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+        />
+        <defs>
+          <linearGradient id="match-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#22D3EE" />
+            <stop offset="100%" stopColor="#8B5CF6" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className="text-center leading-none">
+        <span className="font-display text-lg font-extrabold">{shown}%</span>
+        <span className="mt-0.5 block text-[0.5rem] font-bold uppercase tracking-[0.1em] text-soft">
+          match
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function PathCard({
+  path,
+  index,
+  onChoose,
+}: {
+  path: CareerPath;
+  index: number;
+  onChoose: (path: CareerPath) => void;
+}) {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 24 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.15 + index * 0.12, duration: 0.5 }}
+      whileHover={{ y: -5 }}
+      className="glass-card relative overflow-hidden p-5 sm:p-6"
+    >
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-28 opacity-60"
+        style={{
+          background:
+            index === 0
+              ? "radial-gradient(400px 120px at 10% 0%, rgba(139,92,246,0.35), transparent 70%)"
+              : index === 1
+                ? "radial-gradient(400px 120px at 10% 0%, rgba(34,211,238,0.28), transparent 70%)"
+                : "radial-gradient(400px 120px at 10% 0%, rgba(251,191,36,0.22), transparent 70%)",
+        }}
+      />
+      <div className="relative flex items-start gap-4">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-white/10 bg-white/5 text-2xl">
+          {path.emoji}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="chip !px-2 !py-0.5 !text-[0.6rem]">{path.category}</span>
+            {path.isEmerging ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-cyan-400/10 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-cyan-300 ring-1 ring-cyan-300/30">
+                <Rocket className="h-3 w-3" /> Emerging
+              </span>
+            ) : null}
+            {index === 0 ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-violet-400/15 px-2 py-0.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-violet-200">
+                Best fit
+              </span>
+            ) : null}
+          </div>
+          <h3 className="mt-2 font-display text-lg font-bold leading-tight sm:text-xl">{path.title}</h3>
+          <p className="mt-1 text-[0.82rem] text-soft">{path.tagline}</p>
+        </div>
+        <MatchBadge score={path.fitScore} />
       </div>
 
-      <PageHeader
-        eyebrow={`${discovery.paths.length} paths for you`}
-        title={discovery.greeting || `Here's what fits you${profile.name ? `, ${profile.name}` : ""}`}
-        subtitle={discovery.summary}
-      />
-
-      <div className="mt-4 rounded-2xl border border-[#E2DDF8] bg-white/70 p-3.5 backdrop-blur">
-        <p className="flex items-center gap-1.5 text-[0.64rem] font-bold uppercase tracking-[0.14em] text-primary/80">
-          <StarMark className="h-3.5 w-3.5" /> Based on your answers
+      <div className="relative mt-4 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+        <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-violet-300">
+          Why this fits you
         </p>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {buildAnswers(profile.answers)
-            .filter(a => a.picks.length)
-            .map(a => (
-              <span
-                key={a.qid}
-                className="rounded-lg bg-[#F5F3FF] px-2 py-1 text-[0.7rem] font-medium text-foreground/75 ring-1 ring-[#EAE6FA]"
-              >
-                {a.picks.join(" · ")}
+        <p className="mt-1.5 text-[0.84rem] leading-relaxed">{path.why}</p>
+        <ul className="mt-3 space-y-2">
+          {path.whyPoints.slice(0, 3).map(point => (
+            <li key={point.answer} className="flex gap-2 text-[0.78rem] leading-snug">
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300" />
+              <span>
+                <span className="font-semibold text-foreground">“{point.answer}”</span>{" "}
+                <span className="text-soft">— {point.link}</span>
               </span>
-            ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="relative mt-3 flex items-start gap-3 rounded-2xl border border-violet-400/20 bg-violet-500/10 p-3.5">
+        <GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" />
+        <div>
+          <p className="text-[0.62rem] font-bold uppercase tracking-[0.14em] text-violet-200">
+            After Class 10 → {path.stream.name}
+          </p>
+          <p className="mt-1 text-[0.8rem] font-medium">{path.stream.subjects}</p>
+          <p className="mt-1 text-[0.75rem] text-soft">{path.stream.note}</p>
         </div>
       </div>
 
-      <div className="mt-5 space-y-3.5">
-        {discovery.paths.map((path, index) => (
-          <PathCard
-            key={path.id}
-            path={path}
-            index={index}
-            selected={profile.chosenPathId === path.id}
-            onChoose={() => {
-              update(p => ({ ...p, chosenPathId: path.id, weekly: null }));
-              setLocation("/roadmap");
-            }}
-            onOpen={() => setLocation("/roadmap")}
-          />
+      <div className="relative mt-3 flex flex-wrap gap-1.5">
+        {path.skills.slice(0, 4).map(skill => (
+          <span key={skill} className="chip !px-2.5 !py-1 !text-[0.68rem]">
+            {skill}
+          </span>
         ))}
       </div>
 
-      <div className="glass-card mt-4 flex items-start gap-3 p-4">
-        <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-        <div>
-          <p className="text-[0.8rem] font-bold text-foreground">This week's free tip</p>
-          <p className="mt-0.5 text-[0.8rem] leading-relaxed text-muted-foreground">{discovery.tip}</p>
+      <dl className="relative mt-4 grid gap-2 text-[0.76rem] sm:grid-cols-2">
+        <div className="rounded-xl bg-white/[0.04] px-3 py-2">
+          <dt className="inline-flex items-center gap-1 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-soft">
+            <Briefcase className="h-3 w-3" /> Starting pay
+          </dt>
+          <dd className="mt-0.5 font-medium">{path.salary}</dd>
+        </div>
+        <div className="rounded-xl bg-white/[0.04] px-3 py-2">
+          <dt className="inline-flex items-center gap-1 text-[0.62rem] font-bold uppercase tracking-[0.1em] text-soft">
+            <TrendingUp className="h-3 w-3" /> Growth
+          </dt>
+          <dd className="mt-0.5 font-medium">{path.growth}</dd>
+        </div>
+      </dl>
+
+      <button type="button" onClick={() => onChoose(path)} className="btn-primary relative mt-4 w-full">
+        Choose this path <ArrowRight className="h-4 w-4" />
+      </button>
+    </motion.article>
+  );
+}
+
+function ResultsView({
+  onRetake,
+}: {
+  onRetake: () => void;
+}) {
+  const { profile, update, markActive } = useProfile();
+  const [, navigate] = useLocation();
+  const result = profile.discovery;
+  const chosen = profile.chosenPathId;
+
+  if (!result) return null;
+
+  const radarData = result.radar;
+
+  const choose = (path: CareerPath) => {
+    update(draft => ({
+      ...draft,
+      chosenPathId: path.id,
+      weekly: draft.weekly?.pathId === path.id ? draft.weekly : null,
+    }));
+    markActive();
+    celebrate("small");
+    navigate("/roadmap");
+  };
+
+  return (
+    <div className="space-y-5">
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative overflow-hidden rounded-[1.8rem] border border-white/10 p-6 sm:p-8"
+      >
+        <div className="hero-wash pointer-events-none absolute inset-0 -z-10" />
+        <div className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-violet-500/25 blur-[70px]" />
+        <span className="chip">
+          <Sparkles className="h-3.5 w-3.5 text-cyan-300" /> Your results
+        </span>
+        <h1 className="mt-4 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+          {result.headline}
+        </h1>
+        <p className="mt-2 text-sm font-semibold text-cyan-200">{result.greeting}</p>
+        <p className="mt-2 max-w-2xl text-[0.9rem] leading-relaxed text-soft">{result.summary}</p>
+      </motion.section>
+
+      <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.08 }}
+          className="glass-card p-5"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-base font-bold">Your strengths</h2>
+            <span className="chip !px-2 !py-0.5 !text-[0.6rem]">from your answers</span>
+          </div>
+          <div className="mt-2 h-[280px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <RadarChart data={radarData} outerRadius="72%">
+                <defs>
+                  <linearGradient id="radar-fill" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#22D3EE" stopOpacity={0.65} />
+                    <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0.55} />
+                  </linearGradient>
+                </defs>
+                <PolarGrid stroke="rgba(167,139,250,0.25)" />
+                <PolarAngleAxis
+                  dataKey="axis"
+                  tick={{ fill: "var(--muted-foreground)", fontSize: 11, fontWeight: 600 }}
+                />
+                <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
+                <Radar
+                  dataKey="value"
+                  stroke="#A78BFA"
+                  strokeWidth={2}
+                  fill="url(#radar-fill)"
+                  fillOpacity={1}
+                  animationDuration={1100}
+                />
+              </RadarChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="mt-1 grid grid-cols-2 gap-1.5">
+            {radarData.map(axis => (
+              <div key={axis.axis} className="flex items-center justify-between rounded-lg bg-white/[0.04] px-2.5 py-1.5">
+                <span className="text-[0.68rem] text-soft">{axis.axis}</span>
+                <span className="text-[0.7rem] font-bold">{axis.value}</span>
+              </div>
+            ))}
+          </div>
+        </motion.section>
+
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.14 }}
+          className="glass-card flex flex-col justify-between p-5"
+        >
+          <div>
+            <h2 className="font-display text-base font-bold">How to read this</h2>
+            <ul className="mt-3 space-y-3 text-[0.84rem] leading-relaxed text-soft">
+              <li className="flex gap-2">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300" />
+                Higher spikes show where your answers feel most natural — not what you're "best" at.
+              </li>
+              <li className="flex gap-2">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-300" />
+                The match % compares your full profile with each path, not one answer.
+              </li>
+              <li className="flex gap-2">
+                <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
+                You can retake this any time. Nothing is locked in.
+              </li>
+            </ul>
+          </div>
+          <div className="mt-5 rounded-2xl border border-amber-300/25 bg-amber-400/10 p-3.5">
+            <p className="flex items-center gap-1.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-amber-200">
+              <Lightbulb className="h-3.5 w-3.5" /> Try this week
+            </p>
+            <p className="mt-1 text-[0.84rem] leading-relaxed">{result.tip}</p>
+          </div>
+          <button type="button" onClick={onRetake} className="btn-ghost mt-4 !py-2.5 !text-xs">
+            <RefreshCw className="h-3.5 w-3.5" /> Edit my answers
+          </button>
+        </motion.section>
+      </div>
+
+      <div>
+        <h2 className="font-display text-lg font-bold">
+          Three paths that fit you
+          <span className="ml-2 text-xs font-medium text-soft">tap one to build your roadmap</span>
+        </h2>
+        <div className="mt-3 grid gap-4">
+          {result.paths.map((path, index) => (
+            <div key={path.id} className={cn(chosen === path.id && "rounded-3xl glow-ring")}>
+              <PathCard path={path} index={index} onChoose={choose} />
+            </div>
+          ))}
         </div>
       </div>
+    </div>
+  );
+}
 
-      <div className="mt-4 flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => runDiscover(profile.name, profile.answers, false)}
-          className="w-full rounded-xl bg-white px-4 py-3 text-sm font-bold text-primary ring-1 ring-border transition active:scale-[0.99]"
-        >
-          Show me three different paths
-        </button>
-        <button
-          type="button"
-          onClick={retake}
-          className="w-full rounded-xl px-4 py-2.5 text-[0.8rem] font-semibold text-muted-foreground"
-        >
-          Start over with new answers
-        </button>
+export default function Discover() {
+  const { profile, update, markActive, answeredCount } = useProfile();
+  const [mode, setMode] = useState<"intro" | "quiz" | "results">(
+    profile.discovery ? "results" : "intro"
+  );
+  const [index, setIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [picks, setPicks] = useState<Record<string, string[]>>(profile.answers);
+  const [text, setText] = useState(profile.answers["dream"]?.[0] ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const demoRan = useRef(false);
+
+  const discover = trpc.career.discover.useMutation();
+
+  const question = QUIZ[index];
+  const isText = question?.type === "text";
+  const currentPicks = picks[question?.id ?? ""] ?? [];
+  const progress = Math.round(((index + (currentPicks.length ? 1 : 0)) / QUIZ.length) * 100);
+
+  const totalAnswered = useMemo(
+    () => QUIZ.filter(q => (picks[q.id]?.length ?? 0) > 0).length,
+    [picks]
+  );
+
+  const runDiscovery = async (finalPicks: Record<string, string[]>, demo: boolean) => {
+    setError(null);
+    const answers: StudentAnswers = buildAnswers(finalPicks);
+    try {
+      const result = await discover.mutateAsync({
+        name: profile.name,
+        answers,
+        demo,
+      });
+      update(draft => ({
+        ...draft,
+        answers: finalPicks,
+        discovery: result,
+        chosenPathId: result.paths.some(p => p.id === draft.chosenPathId)
+          ? draft.chosenPathId
+          : null,
+      }));
+      markActive();
+      setMode("results");
+      celebrate("small");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    }
+  };
+
+  // The demo student skips the quiz and goes straight to instant cached results.
+  useEffect(() => {
+    if (demoRan.current) return;
+    if (!profile.demo || profile.discovery) return;
+    if (totalAnswered < QUIZ.length) return;
+    demoRan.current = true;
+    void runDiscovery(profile.answers, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile.demo, profile.discovery, totalAnswered]);
+
+  const startQuiz = (fromStart: boolean) => {
+    const initial = fromStart ? {} : profile.answers;
+    setPicks(initial);
+    const firstUnanswered = QUIZ.findIndex(q => !(initial[q.id]?.length > 0));
+    setIndex(firstUnanswered === -1 ? 0 : firstUnanswered);
+    setDirection(1);
+    setMode("quiz");
+  };
+
+  const setAnswer = (qid: string, values: string[], advance: boolean) => {
+    setPicks(prev => ({ ...prev, [qid]: values }));
+    if (advance && index < QUIZ.length - 1) {
+      setDirection(1);
+      setTimeout(() => setIndex(i => i + 1), 220);
+    }
+  };
+
+  const toggleOption = (value: string) => {
+    const q = question;
+    if (!q) return;
+    if (q.multi) {
+      const has = currentPicks.includes(value);
+      let next = has ? currentPicks.filter(v => v !== value) : [...currentPicks, value];
+      if (q.maxPicks && next.length > q.maxPicks) next = next.slice(-q.maxPicks);
+      setAnswer(q.id, next, false);
+    } else {
+      setAnswer(q.id, [value], true);
+    }
+  };
+
+  const goNext = () => {
+    if (isText) {
+      const trimmed = text.trim();
+      if (trimmed) setAnswer(question.id, [trimmed], false);
+    }
+    if (index < QUIZ.length - 1) {
+      setDirection(1);
+      setIndex(i => i + 1);
+    } else {
+      const finalPicks = isText && text.trim() ? { ...picks, dream: [text.trim()] } : picks;
+      setPicks(finalPicks);
+      void runDiscovery(finalPicks, profile.demo);
+    }
+  };
+
+  const goBack = () => {
+    if (index === 0) {
+      setMode("intro");
+      return;
+    }
+    setDirection(-1);
+    setIndex(i => i - 1);
+  };
+
+  const canContinue = isText ? text.trim().length >= 3 : currentPicks.length > 0;
+
+  if (mode === "results" && profile.discovery && !discover.isPending) {
+    return (
+      <ResultsView
+        onRetake={() => {
+          setMode("quiz");
+          setPicks(profile.answers);
+          setIndex(0);
+          setText(profile.answers["dream"]?.[0] ?? "");
+        }}
+      />
+    );
+  }
+
+  if (discover.isPending) {
+    return (
+      <div className="mx-auto max-w-2xl py-6">
+        <Thinking
+          title={`Finding paths for ${profile.name || "you"}`}
+          lines={[
+            "Reading all ten answers…",
+            "Spotting patterns in your strengths…",
+            "Checking Indian streams and exams…",
+            "Matching three paths that actually fit…",
+            "Writing your first step…",
+          ]}
+          cards={3}
+        />
       </div>
+    );
+  }
 
-      {profile.demo ? (
-        <p className="mt-2 text-center text-[0.68rem] text-muted-foreground">
-          Demo profile · generated live by Gemini
+  if (mode === "quiz" && question) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={goBack}
+            aria-label="Go back"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-soft transition hover:text-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <div className="flex-1">
+            <div className="flex justify-between text-[0.65rem] font-bold uppercase tracking-[0.14em] text-soft">
+              <span>
+                Question {index + 1} of {QUIZ.length}
+              </span>
+              <span>{Math.max(progress, 0)}%</span>
+            </div>
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+              <motion.div
+                className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-violet-500 to-amber-400"
+                animate={{ width: `${Math.max(progress, 4)}%` }}
+                transition={{ duration: 0.4 }}
+              />
+            </div>
+          </div>
+          <ProgressRing
+            value={Math.max(progress, 3)}
+            size={52}
+            stroke={5}
+            label={`${index + 1}`}
+            id="quiz"
+          />
+        </div>
+
+        <div className="relative mt-5 min-h-[26rem]">
+          <AnimatePresence mode="wait" custom={direction} initial={false}>
+            <motion.div
+              key={question.id}
+              custom={direction}
+              initial={{ opacity: 0, x: direction * 40 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: direction * -40 }}
+              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              className="glass-card p-5 sm:p-7"
+            >
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/10 bg-white/5 text-2xl">
+                {question.emoji}
+              </span>
+              <h1 className="mt-4 font-display text-xl font-bold leading-tight sm:text-2xl">
+                {question.title}
+              </h1>
+              <p className="mt-1.5 text-[0.82rem] text-soft">{question.hint}</p>
+
+              {isText ? (
+                <div className="mt-5">
+                  <textarea
+                    value={text}
+                    onChange={e => setText(e.target.value.slice(0, 400))}
+                    rows={5}
+                    maxLength={400}
+                    placeholder={question.placeholder}
+                    className="field resize-none !py-4"
+                    autoFocus
+                  />
+                  <div className="mt-2 flex justify-between text-[0.68rem] text-soft">
+                    <span>No right answer — write what you actually feel.</span>
+                    <span>{text.length}/400</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+                  {question.options.map(option => {
+                    const selected = currentPicks.includes(option.value);
+                    return (
+                      <motion.button
+                        key={option.value}
+                        type="button"
+                        onClick={() => toggleOption(option.value)}
+                        whileTap={{ scale: 0.98 }}
+                        aria-pressed={selected}
+                        className={cn(
+                          "flex items-center gap-3 rounded-2xl border p-3.5 text-left text-[0.86rem] font-medium transition",
+                          selected
+                            ? "border-violet-400/70 bg-violet-500/20 text-foreground shadow-[0_0_30px_-12px_rgba(139,92,246,0.9)]"
+                            : "border-white/10 bg-white/[0.035] hover:border-white/25 hover:bg-white/[0.06]"
+                        )}
+                      >
+                        <span className="text-lg">{option.emoji}</span>
+                        <span className="flex-1 leading-snug">{option.label}</span>
+                        <span
+                          className={cn(
+                            "grid h-5 w-5 shrink-0 place-items-center rounded-full border transition",
+                            selected
+                              ? "border-violet-300 bg-violet-400 text-[#1b1038]"
+                              : "border-white/25 text-transparent"
+                          )}
+                        >
+                          <Check className="h-3 w-3" strokeWidth={3} />
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <p className="text-[0.7rem] text-soft">
+                  {question.multi
+                    ? `Pick up to ${question.maxPicks ?? 3} · ${currentPicks.length} selected`
+                    : isText
+                      ? "Your words help the AI explain its choices."
+                      : "Tap one to continue."}
+                </p>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  disabled={!canContinue}
+                  className="btn-primary !px-5 !py-3 !text-sm disabled:cursor-not-allowed"
+                >
+                  {index === QUIZ.length - 1 ? "See my paths" : "Continue"}
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {error ? (
+          <div className="mt-4 rounded-2xl border border-rose-400/30 bg-rose-500/10 p-4 text-sm">
+            <p className="font-semibold text-rose-200">{error}</p>
+            <button
+              type="button"
+              onClick={() => runDiscovery(picks, profile.demo)}
+              className="btn-ghost mt-3 !py-2 !text-xs"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Try again
+            </button>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  // Intro
+  return (
+    <div className="mx-auto max-w-2xl">
+      <motion.section
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="relative overflow-hidden rounded-[1.8rem] border border-white/10 p-6 sm:p-9"
+      >
+        <div className="hero-wash pointer-events-none absolute inset-0 -z-10" />
+        <div className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-violet-500/25 blur-[60px]" />
+        <span className="chip">
+          <Compass className="h-3.5 w-3.5 text-cyan-300" /> Discover
+        </span>
+        <h1 className="mt-4 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+          Ten questions.
+          <br />
+          <span className="text-gradient">Three paths that fit you.</span>
+        </h1>
+        <p className="mt-3 max-w-md text-sm leading-relaxed text-soft">
+          No marks, no "right" answers. Tap what feels like you and our AI mentor will explain, in
+          your own words, why each path suits you — and which stream to pick after Class 10.
         </p>
-      ) : null}
-      <div className="mt-4 border-t border-border/70 pt-4 text-center">
-        <button
-          type="button"
-          onClick={() => {
-            if (!window.confirm("Delete your answers, path, progress and chat from this device?")) return;
-            reset();
-            setPicks({});
-            setStep(0);
-            setMode("intro");
-          }}
-          className="rounded-lg px-3 py-2 text-[0.72rem] font-semibold text-[#B23B3B] hover:bg-[#FFF0F0]"
-        >
-          Delete my saved data
-        </button>
-      </div>
+
+        <ul className="mt-5 grid gap-2 text-[0.82rem] sm:grid-cols-2">
+          {[
+            "A radar of your strengths",
+            "3 paths with a match %",
+            "The stream after Class 10",
+            "One next step for today",
+          ].map(item => (
+            <li key={item} className="flex items-center gap-2 text-soft">
+              <span className="grid h-5 w-5 place-items-center rounded-full bg-violet-500/20 text-violet-200">
+                <Check className="h-3 w-3" strokeWidth={3} />
+              </span>
+              {item}
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => startQuiz(answeredCount === 0)}
+            className="btn-primary"
+          >
+            {answeredCount > 0 && answeredCount < QUIZ.length
+              ? `Resume — ${answeredCount}/10 answered`
+              : "Start the 10 questions"}
+            <ArrowRight className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const demoPicks: Record<string, string[]> = {};
+              DEMO_STUDENT.answers.forEach(a => {
+                demoPicks[a.qid] = [...a.picks];
+              });
+              setPicks(demoPicks);
+              void runDiscovery(demoPicks, false);
+            }}
+            className="btn-ghost"
+          >
+            <Wand2 className="h-4 w-4 text-cyan-300" /> Use demo answers
+          </button>
+        </div>
+
+        <p className="mt-4 text-[0.7rem] text-soft">
+          Your answers stay in this browser. You can reset them any time.
+        </p>
+      </motion.section>
+
+      <section className="mt-4 grid gap-3 sm:grid-cols-3">
+        {[
+          { icon: Compass, title: "Your strengths", text: "A radar built from all ten answers." },
+          { icon: GraduationCap, title: "Your stream", text: "MPC, BiPC, MEC, CEC, HEC or diploma." },
+          { icon: Sparkles, title: "Your paths", text: "One emerging career in every result." },
+        ].map(card => (
+          <div key={card.title} className="glass-card p-4">
+            <card.icon className="h-4 w-4 text-violet-300" />
+            <p className="mt-2 text-sm font-bold">{card.title}</p>
+            <p className="mt-0.5 text-[0.76rem] text-soft">{card.text}</p>
+          </div>
+        ))}
+      </section>
+
+      <button
+        type="button"
+        onClick={() => startQuiz(false)}
+        className="mt-4 flex w-full items-center justify-between rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 text-left text-sm transition hover:bg-white/[0.06]"
+      >
+        <span className="flex items-center gap-2 font-semibold">
+          <ChevronRight className="h-4 w-4 text-cyan-300" /> Already answered? Continue where you
+          stopped
+        </span>
+        <span className="text-[0.7rem] text-soft">{answeredCount}/10</span>
+      </button>
     </div>
   );
 }

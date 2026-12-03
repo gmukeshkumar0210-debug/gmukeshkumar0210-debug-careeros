@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle, Home } from "lucide-react";
+import { Compass, Home } from "lucide-react";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 
@@ -31,42 +30,30 @@ export default function NotFound() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100">
-      <Card className="w-full max-w-lg mx-4 shadow-lg border-0 bg-white/80 backdrop-blur-sm">
-        <CardContent className="pt-8 pb-8 text-center">
-          <div className="flex justify-center mb-6">
-            <div className="relative">
-              <div className="absolute inset-0 bg-red-100 rounded-full animate-pulse" />
-              <AlertCircle className="relative h-16 w-16 text-red-500" />
-            </div>
-          </div>
-
-          <h1 className="text-4xl font-bold text-slate-900 mb-2">404</h1>
-
-          <h2 className="text-xl font-semibold text-slate-700 mb-4">
-            Page Not Found
-          </h2>
-
-          <p className="text-slate-600 mb-8 leading-relaxed">
-            Sorry, the page you are looking for doesn't exist.
-            <br />
-            It may have been moved or deleted.
-          </p>
+    <div className="flex min-h-screen w-full items-center justify-center px-4">
+      <div className="glass-card w-full max-w-lg p-8 text-center">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl border border-white/10 bg-white/5">
+          <Compass className="h-7 w-7 text-violet-300" />
+        </span>
+        <h1 className="mt-5 font-display text-4xl font-extrabold text-gradient">404</h1>
+        <h2 className="mt-2 font-display text-xl font-semibold">This page took a wrong turn</h2>
+        <p className="mt-3 leading-relaxed text-soft">
+          The page you are looking for doesn't exist or has moved. Your journey is still saved.
+        </p>
 
           <div
             id="not-found-button-group"
-            className="flex flex-col sm:flex-row gap-3 justify-center"
+            className="mt-6 flex flex-col justify-center gap-3 sm:flex-row"
           >
             <Button
               onClick={handleGoHome}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
+              className="btn-primary !px-6 !py-2.5"
             >
-              <Home className="w-4 h-4 mr-2" />
+              <Home className="mr-2 h-4 w-4" />
               Go Home
             </Button>
           </div>
-        </CardContent>
-      </Card>
+      </div>
     </div>
   );
 }
