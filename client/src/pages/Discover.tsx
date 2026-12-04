@@ -37,6 +37,7 @@ import {
 } from "@shared/career";
 import { cn } from "@/lib/utils";
 import { celebrate } from "@/lib/celebrate";
+import { sanitizeInput } from "@/lib/security";
 
 /** Animated number that counts up when it enters the screen. */
 function useCountUp(target: number, duration = 1200) {
@@ -556,7 +557,7 @@ export default function Discover() {
                 <div className="mt-5">
                   <textarea
                     value={text}
-                    onChange={e => setText(e.target.value.slice(0, 400))}
+                    onChange={e => setText(sanitizeInput(e.target.value, 400))}
                     rows={5}
                     maxLength={400}
                     placeholder={question.placeholder}

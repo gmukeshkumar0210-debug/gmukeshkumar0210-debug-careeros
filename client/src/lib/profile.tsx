@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -19,6 +20,26 @@ import {
   type Roadmap,
   type WeeklyPlan,
 } from "@shared/career";
+import { checksum, sanitizeInput, storageAvailable, verifyChecksum } from "./security";
+
+/** Delay before profile writes are flushed to localStorage (ms). */
+export const PERSIST_DEBOUNCE_MS = 250;
+
+/** Shape written to localStorage: the profile plus a tamper checksum. */
+type StoredEnvelope = {
+  version: 2;
+  checksum: string;
+  profile: Profile;
+};
+
+export type StorageIntegrity = {
+  /** True when localStorage can be written. */
+  available: boolean;
+  /** True when the stored payload failed checksum verification. */
+  tampered: boolean;
+  /** ISO timestamp of the last successful write, if any. */
+  lastSavedAt: string | null;
+};
 
 export type WeekState = {
   plan: WeeklyPlan;
@@ -68,16 +89,27 @@ export function emptyProfile(): Profile {
   };
 }
 
-function loadProfile(): Profile {
-  if (typeof window === "undefined") return emptyProfile();
+/**
+ * Read the profile from localStorage and verify its checksum.
+ *
+ * Legacy payloads (a bare profile object) are accepted once and re-sealed on
+ * the next write. A checksum mismatch loads the data but flags it as tampered.
+ */
+function loadProfile(): { profile: Profile; tampered: boolean } {
+  if (typeof window === "undefined") return { profile: emptyProfile(), tampered: false };
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return emptyProfile();
-    const parsed = JSON.parse(raw) as Partial<Profile>;
-    if (!parsed || parsed.version !== 2) return emptyProfile();
-    return { ...emptyProfile(), ...parsed };
+    if (!raw) return { profile: emptyProfile(), tampered: false };
+    const parsed = JSON.parse(raw) as Partial<StoredEnvelope> & Partial<Profile>;
+    if (parsed && "profile" in parsed && parsed.profile) {
+      const candidate = { ...emptyProfile(), ...parsed.profile } as Profile;
+      const tampered = typeof parsed.checksum === "string" && !verifyChecksum(candidate, parsed.checksum);
+      return { profile: candidate, tampered };
+    }
+    if (!parsed || parsed.version !== 2) return { profile: emptyProfile(), tampered: false };
+    return { profile: { ...emptyProfile(), ...(parsed as Profile) }, tampered: false };
   } catch {
-    return emptyProfile();
+    return { profile: emptyProfile(), tampered: false };
   }
 }
 
@@ -94,19 +126,42 @@ type ProfileContextValue = {
   startDemo: () => void;
   markActive: () => void;
   answeredCount: number;
+  /** Storage health, surfaced by the System Health dialog. */
+  integrity: StorageIntegrity;
 };
 
 const ProfileContext = createContext<ProfileContextValue | null>(null);
 
 export function ProfileProvider({ children }: { children: ReactNode }) {
-  const [profile, setProfile] = useState<Profile>(() => loadProfile());
+  const initial = useMemo(() => loadProfile(), []);
+  const [profile, setProfile] = useState<Profile>(initial.profile);
+  const [integrity, setIntegrity] = useState<StorageIntegrity>(() => ({
+    available: typeof window !== "undefined" && storageAvailable(),
+    tampered: initial.tampered,
+    lastSavedAt: null,
+  }));
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSavedRef = useRef<string | null>(null);
 
+  // Debounced persistence: rapid updates (typing, streaming) write once.
   useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
-    } catch {
-      // Storage full or blocked — the app still works for this session.
-    }
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      try {
+        const envelope: StoredEnvelope = { version: 2, checksum: checksum(profile), profile };
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
+        const savedAt = new Date().toISOString();
+        setIntegrity(prev =>
+          prev.available && !prev.tampered ? prev : { available: true, tampered: false, lastSavedAt: savedAt }
+        );
+        lastSavedRef.current = savedAt;
+      } catch {
+        setIntegrity(prev => ({ ...prev, available: false }));
+      }
+    }, PERSIST_DEBOUNCE_MS);
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
   }, [profile]);
 
   // Keep two open tabs in sync instead of overwriting each other's progress.
@@ -114,8 +169,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     const onStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY || !event.newValue) return;
       try {
-        const parsed = JSON.parse(event.newValue) as Partial<Profile>;
-        if (parsed?.version === 2) setProfile({ ...emptyProfile(), ...parsed });
+        const parsed = JSON.parse(event.newValue) as Partial<StoredEnvelope>;
+        if (parsed?.profile) setProfile({ ...emptyProfile(), ...parsed.profile });
       } catch {
         // Ignore malformed values from another tab.
       }
@@ -130,6 +185,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     setProfile(emptyProfile());
+    setIntegrity(prev => ({ ...prev, tampered: false }));
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -144,7 +200,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     });
     setProfile({
       ...emptyProfile(),
-      name: DEMO_STUDENT.name,
+      name: sanitizeInput(DEMO_STUDENT.name, 80),
       answers: picks,
       demo: true,
       activeDays: [todayKey()],
@@ -166,8 +222,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ profile, update, reset, startDemo, markActive, answeredCount }),
-    [profile, update, reset, startDemo, markActive, answeredCount]
+    () => ({ profile, update, reset, startDemo, markActive, answeredCount, integrity }),
+    [profile, update, reset, startDemo, markActive, answeredCount, integrity]
   );
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;

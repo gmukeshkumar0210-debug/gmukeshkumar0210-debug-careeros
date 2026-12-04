@@ -1,30 +1,37 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
+import { lazy, Suspense } from "react";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AppShell } from "./components/AppShell";
 import { ProfileProvider } from "./lib/profile";
-import Welcome from "./pages/Welcome";
-import Discover from "./pages/Discover";
-import Roadmap from "./pages/Roadmap";
-import Week from "./pages/Week";
-import Agent from "./pages/Agent";
-import About from "./pages/About";
+import { PageSkeleton } from "./components/DashboardLayoutSkeleton";
+
+// Route-level code splitting keeps the first paint small; each pillar loads on
+// demand behind a skeleton shaped like the app shell.
+const Welcome = lazy(() => import("./pages/Welcome"));
+const Discover = lazy(() => import("./pages/Discover"));
+const Roadmap = lazy(() => import("./pages/Roadmap"));
+const Week = lazy(() => import("./pages/Week"));
+const Agent = lazy(() => import("./pages/Agent"));
+const About = lazy(() => import("./pages/About"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={Welcome} />
-      <Route path="/discover" component={Discover} />
-      <Route path="/roadmap" component={Roadmap} />
-      <Route path="/week" component={Week} />
-      <Route path="/agent" component={Agent} />
-      <Route path="/about" component={About} />
-      <Route path="/404" component={NotFound} />
-      <Route component={NotFound} />
-    </Switch>
+    <Suspense fallback={<PageSkeleton />}>
+      <Switch>
+        <Route path="/" component={Welcome} />
+        <Route path="/discover" component={Discover} />
+        <Route path="/roadmap" component={Roadmap} />
+        <Route path="/week" component={Week} />
+        <Route path="/agent" component={Agent} />
+        <Route path="/about" component={About} />
+        <Route path="/404" component={NotFound} />
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
   );
 }
 

@@ -12,7 +12,7 @@ import {
   Sun,
   Zap,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useTheme } from "@/contexts/ThemeContext";
 import {
@@ -23,6 +23,7 @@ import {
 } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 import { LogoMark, Wordmark } from "./Logo";
+import { SystemHealthDialog } from "./SystemHealthDialog";
 
 const NAV = [
   { href: "/", label: "Welcome", icon: Sparkles },
@@ -108,12 +109,17 @@ function ResetButton({ compact = false }: { compact?: boolean }) {
 function Sidebar() {
   const [location] = useLocation();
   const { profile } = useProfile();
-  const progress = getProgress(profile);
-  const level = getLevel(progress.xp);
-  const streak = getStreak(profile.activeDays);
+  // Derived values only change when the profile changes; memoizing keeps
+  // sidebar re-renders cheap during chat streaming.
+  const progress = useMemo(() => getProgress(profile), [profile]);
+  const level = useMemo(() => getLevel(progress.xp), [progress.xp]);
+  const streak = useMemo(() => getStreak(profile.activeDays), [profile.activeDays]);
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[272px] flex-col border-r border-white/10 bg-white/[0.035] px-5 py-6 backdrop-blur-2xl lg:flex">
+    <aside
+      aria-label="Journey sidebar"
+      className="fixed inset-y-0 left-0 z-30 hidden w-[272px] flex-col border-r border-white/10 bg-white/[0.035] px-5 py-6 backdrop-blur-2xl lg:flex"
+    >
       <Link href="/" className="flex items-center gap-3">
         <LogoMark />
         <div>
@@ -126,7 +132,7 @@ function Sidebar() {
         {NAV.map(item => {
           const active = isActive(location, item.href);
           return (
-            <Link key={item.href} href={item.href}>
+            <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}>
               <span
                 className={cn(
                   "relative flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold transition",
@@ -146,7 +152,7 @@ function Sidebar() {
             </Link>
           );
         })}
-        <Link href="/about">
+        <Link href="/about" aria-current={isActive(location, "/about") ? "page" : undefined}>
           <span
             className={cn(
               "mt-1 flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold transition",
@@ -192,6 +198,7 @@ function Sidebar() {
         </div>
 
         <div className="flex items-center justify-between gap-2">
+          <SystemHealthDialog />
           <ThemeButton />
           <ResetButton />
         </div>
@@ -202,8 +209,17 @@ function Sidebar() {
 
 function MobileHeader() {
   const { profile } = useProfile();
-  const streak = getStreak(profile.activeDays);
+  const streak = useMemo(() => getStreak(profile.activeDays), [profile.activeDays]);
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-white/10 bg-[color:var(--background)]/70 px-4 py-3 backdrop-blur-2xl lg:hidden">
@@ -215,12 +231,14 @@ function MobileHeader() {
         <span className="inline-flex items-center gap-1 rounded-full border border-amber-300/25 bg-amber-400/10 px-2.5 py-1 text-[0.68rem] font-bold text-amber-300">
           <Flame className="h-3.5 w-3.5" /> {streak}
         </span>
+        <SystemHealthDialog />
         <ThemeButton />
         <button
           type="button"
           onClick={() => setOpen(v => !v)}
           aria-label="Journey options"
           aria-expanded={open}
+          aria-controls="journey-options-menu"
           className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/5 text-soft"
         >
           <RotateCcw className="h-4 w-4" />
@@ -232,6 +250,7 @@ function MobileHeader() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
+            id="journey-options-menu"
             className="glass-strong absolute right-4 top-16 rounded-2xl p-3"
           >
             <ResetButton compact />
@@ -253,14 +272,19 @@ function BottomTabs() {
   const [location] = useLocation();
   return (
     <nav
-      aria-label="Main"
+      aria-label="Primary"
       className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[color:var(--background)]/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl lg:hidden"
     >
       <div className="mx-auto flex max-w-lg items-stretch justify-between px-2 py-1.5">
         {NAV.map(item => {
           const active = isActive(location, item.href);
           return (
-            <Link key={item.href} href={item.href} className="flex-1">
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className="flex-1"
+            >
               <span
                 className={cn(
                   "relative flex flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[0.62rem] font-semibold transition",
@@ -296,9 +320,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative min-h-screen">
       <div className="bg-grid pointer-events-none fixed inset-0 z-0" aria-hidden="true" />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-violet-600 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+      >
+        Skip to main content
+      </a>
       <Sidebar />
       <MobileHeader />
-      <main className="relative z-10 lg:pl-[272px]">
+      <main id="main-content" tabIndex={-1} aria-label="Main content" className="relative z-10 outline-none lg:pl-[272px]">
         <div className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div

@@ -11,9 +11,18 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { CompassStar } from "@/components/Logo";
+import { isPiiMaskingEnabled } from "@/lib/privacy";
 import { getChosenPath, getLevel, getProgress, toSnapshot, useProfile } from "@/lib/profile";
+import {
+  detectPromptInjection,
+  maskPII,
+  MAX_CHAT_LENGTH,
+  recordSecurityEvent,
+  sanitizeInput,
+} from "@/lib/security";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 import type { ChatMessage } from "@shared/career";
 
 const CHIPS = [
@@ -123,11 +132,24 @@ export default function AgentPage() {
   }, [streaming, update]);
 
   const send = async (text: string) => {
-    const content = text.trim();
+    const content = sanitizeInput(text, MAX_CHAT_LENGTH);
     if (!content || chat.isPending || streaming) return;
     setError(null);
+    const scan = detectPromptInjection(text);
+    if (scan.blocked) {
+      recordSecurityEvent("prompt-injection", `Agent chat: ${scan.matches.join(", ")}`);
+      toast.error("Message blocked", {
+        description: "That looks like a prompt-injection attempt. Try a normal career question instead.",
+      });
+      return;
+    }
     setInput("");
-    const nextHistory: ChatMessage[] = [...history, { role: "user", content }];
+    // Privacy switch: mask emails/phone numbers before they reach the server.
+    const outgoing = isPiiMaskingEnabled() ? maskPII(content) : content;
+    if (outgoing !== content) {
+      recordSecurityEvent("pii-masked", "Agent chat: contact details masked");
+    }
+    const nextHistory: ChatMessage[] = [...history, { role: "user", content: outgoing }];
     update(draft => ({ ...draft, chat: nextHistory }));
     markActive();
 
@@ -253,7 +275,8 @@ export default function AgentPage() {
       >
         <textarea
           value={input}
-          onChange={e => setInput(e.target.value.slice(0, 500))}
+          onChange={e => setInput(e.target.value.slice(0, MAX_CHAT_LENGTH))}
+          maxLength={MAX_CHAT_LENGTH}
           onKeyDown={e => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();

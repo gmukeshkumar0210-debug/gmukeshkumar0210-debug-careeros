@@ -133,15 +133,12 @@ class SDKServer {
     const data = await this.oauthService.getUserInfoByToken({
       accessToken,
     } as ExchangeTokenResponse);
-    const loginMethod = this.deriveLoginMethod(
-      (data as any)?.platforms,
-      (data as any)?.platform ?? data.platform ?? null
-    );
-    return {
-      ...(data as any),
-      platform: loginMethod,
-      loginMethod,
-    } as GetUserInfoResponse;
+    const payload = data as unknown as GetUserInfoResponse & {
+      platforms?: unknown;
+      platform?: string | null;
+    };
+    const loginMethod = this.deriveLoginMethod(payload.platforms, payload.platform ?? null);
+    return { ...payload, platform: loginMethod, loginMethod } as GetUserInfoResponse;
   }
 
   private parseCookies(cookieHeader: string | undefined) {
@@ -246,15 +243,12 @@ class SDKServer {
       payload
     );
 
-    const loginMethod = this.deriveLoginMethod(
-      (data as any)?.platforms,
-      (data as any)?.platform ?? data.platform ?? null
-    );
-    return {
-      ...(data as any),
-      platform: loginMethod,
-      loginMethod,
-    } as GetUserInfoWithJwtResponse;
+    const userInfo = data as unknown as GetUserInfoWithJwtResponse & {
+      platforms?: unknown;
+      platform?: string | null;
+    };
+    const loginMethod = this.deriveLoginMethod(userInfo.platforms, userInfo.platform ?? null);
+    return { ...userInfo, platform: loginMethod, loginMethod } as GetUserInfoWithJwtResponse;
   }
 
   async authenticateRequest(req: Request): Promise<AuthenticatedUser> {
