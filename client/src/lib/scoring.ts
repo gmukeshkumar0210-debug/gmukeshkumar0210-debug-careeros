@@ -58,6 +58,9 @@ export function activeDaysInWindow(activeDays: string[], windowDays = CONSISTENC
   return count;
 }
 
+/** Readiness per profile object; profiles are immutable snapshots. */
+const readinessCache = new WeakMap<Profile, Readiness>();
+
 /**
  * Compute the student's readiness score.
  *
@@ -69,6 +72,8 @@ export function activeDaysInWindow(activeDays: string[], windowDays = CONSISTENC
  * @returns Score, per-area breakdown, band and next action.
  */
 export function computeReadiness(profile: Profile): Readiness {
+  const cached = readinessCache.get(profile);
+  if (cached) return cached;
   const discovery = profile.chosenPathId ? READINESS_WEIGHTS.discovery : 0;
 
   const progress = getProgress(profile);
@@ -77,9 +82,12 @@ export function computeReadiness(profile: Profile): Readiness {
     : 0;
 
   const weeklyTasks = profile.weekly?.plan.tasks ?? [];
-  const doneTasks = weeklyTasks.filter(task => profile.weekly?.done.includes(task.id)).length;
+  // One Set per evaluation: every "is this task done?" check is O(1).
+  const doneTasks = new Set(profile.weekly?.done ?? []);
+  let weeklyDone = 0;
+  for (const task of weeklyTasks) if (doneTasks.has(task.id)) weeklyDone += 1;
   const weekly = weeklyTasks.length
-    ? Math.round((doneTasks / weeklyTasks.length) * READINESS_WEIGHTS.weekly)
+    ? Math.round((weeklyDone / weeklyTasks.length) * READINESS_WEIGHTS.weekly)
     : 0;
 
   const active = activeDaysInWindow(profile.activeDays);
@@ -92,12 +100,14 @@ export function computeReadiness(profile: Profile): Readiness {
   const band: Readiness["band"] =
     score >= 70 ? "Interview-ready" : score >= 35 ? "Building" : "Exploring";
 
-  return {
+  const readiness: Readiness = {
     score,
     breakdown: { discovery, roadmap, weekly, consistency },
     band,
     nextAction: nextActionFor(profile),
   };
+  readinessCache.set(profile, readiness);
+  return readiness;
 }
 
 /**
@@ -114,7 +124,8 @@ export function nextActionFor(profile: Profile): string {
   const next = flattenMilestones(roadmap).find(m => !profile.completed[milestoneKey(pathId, m.id)]);
   if (next) return `Start “${next.title}” on your roadmap.`;
   if (!profile.weekly) return "Generate this week's plan to turn your roadmap into daily actions.";
-  const openTask = profile.weekly.plan.tasks.find(task => !profile.weekly?.done.includes(task.id));
+  const doneTasks = new Set(profile.weekly.done);
+  const openTask = profile.weekly.plan.tasks.find(task => !doneTasks.has(task.id));
   if (openTask) return `Finish “${openTask.title}” to complete this week's plan.`;
   return "You're up to date — share your progress or explore a new focus.";
 }

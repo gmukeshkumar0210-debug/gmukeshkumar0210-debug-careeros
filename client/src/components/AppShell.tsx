@@ -10,9 +10,10 @@ import {
   RotateCcw,
   Sparkles,
   Sun,
+  UserRound,
   Zap,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useTheme } from "@/contexts/ThemeContext";
 import {
@@ -31,7 +32,11 @@ const NAV = [
   { href: "/roadmap", label: "Roadmap", icon: Map },
   { href: "/week", label: "This week", icon: CalendarCheck2 },
   { href: "/agent", label: "Ask agent", icon: MessageCircleHeart },
+  { href: "/profile", label: "Profile", icon: UserRound },
 ];
+
+/** Tabs shown in the mobile bottom bar (Profile lives in the menu). */
+const TABS = NAV.filter(item => item.href !== "/profile");
 
 function isActive(location: string, href: string) {
   return href === "/" ? location === "/" : location.startsWith(href);
@@ -106,7 +111,7 @@ function ResetButton({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function Sidebar() {
+const Sidebar = memo(function Sidebar() {
   const [location] = useLocation();
   const { profile } = useProfile();
   // Derived values only change when the profile changes; memoizing keeps
@@ -129,7 +134,7 @@ function Sidebar() {
       </Link>
 
       <nav className="mt-9 space-y-1.5" aria-label="Main">
-        {NAV.map(item => {
+        {TABS.map(item => {
           const active = isActive(location, item.href);
           return (
             <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}>
@@ -205,9 +210,9 @@ function Sidebar() {
       </div>
     </aside>
   );
-}
+});
 
-function MobileHeader() {
+const MobileHeader = memo(function MobileHeader() {
   const { profile } = useProfile();
   const streak = useMemo(() => getStreak(profile.activeDays), [profile.activeDays]);
   const [open, setOpen] = useState(false);
@@ -255,6 +260,13 @@ function MobileHeader() {
           >
             <ResetButton compact />
             <Link
+              href="/profile"
+              onClick={() => setOpen(false)}
+              className="mt-2 flex items-center gap-2 rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-soft"
+            >
+              <UserRound className="h-3.5 w-3.5" aria-hidden /> Profile &amp; resume
+            </Link>
+            <Link
               href="/about"
               onClick={() => setOpen(false)}
               className="mt-2 block rounded-xl border border-white/10 px-3 py-2 text-xs font-semibold text-soft"
@@ -266,9 +278,9 @@ function MobileHeader() {
       </AnimatePresence>
     </header>
   );
-}
+});
 
-function BottomTabs() {
+const BottomTabs = memo(function BottomTabs() {
   const [location] = useLocation();
   return (
     <nav
@@ -276,7 +288,7 @@ function BottomTabs() {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[color:var(--background)]/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl lg:hidden"
     >
       <div className="mx-auto flex max-w-lg items-stretch justify-between px-2 py-1.5">
-        {NAV.map(item => {
+        {TABS.map(item => {
           const active = isActive(location, item.href);
           return (
             <Link
@@ -307,7 +319,7 @@ function BottomTabs() {
       </div>
     </nav>
   );
-}
+});
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();

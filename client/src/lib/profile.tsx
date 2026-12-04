@@ -23,7 +23,7 @@ import {
 import { checksum, sanitizeInput, storageAvailable, verifyChecksum } from "./security";
 
 /** Delay before profile writes are flushed to localStorage (ms). */
-export const PERSIST_DEBOUNCE_MS = 250;
+export const PERSIST_DEBOUNCE_MS = 300;
 
 /** Shape written to localStorage: the profile plus a tamper checksum. */
 type StoredEnvelope = {
@@ -209,11 +209,11 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
 
   const markActive = useCallback(() => {
     const day = todayKey();
-    setProfile(prev =>
-      prev.activeDays.includes(day)
-        ? prev
-        : { ...prev, activeDays: [...prev.activeDays, day], updatedAt: new Date().toISOString() }
-    );
+    setProfile(prev => {
+      // Set lookup keeps this O(1) even after years of active days.
+      if (new Set(prev.activeDays).has(day)) return prev;
+      return { ...prev, activeDays: [...prev.activeDays, day], updatedAt: new Date().toISOString() };
+    });
   }, []);
 
   const answeredCount = useMemo(
@@ -239,9 +239,27 @@ export function useProfile(): ProfileContextValue {
 // Derived selectors
 // ---------------------------------------------------------------------------
 
+/** Path-id → path index, built once per discovery result. */
+const pathIndexCache = new WeakMap<DiscoveryResult, Map<string, CareerPath>>();
+
+function pathIndex(discovery: DiscoveryResult): Map<string, CareerPath> {
+  let index = pathIndexCache.get(discovery);
+  if (!index) {
+    index = new Map(discovery.paths.map(path => [path.id, path]));
+    pathIndexCache.set(discovery, index);
+  }
+  return index;
+}
+
+/**
+ * Look up the chosen career path.
+ *
+ * @param profile Current profile.
+ * @returns The chosen path, or null before a path is picked.
+ */
 export function getChosenPath(profile: Profile): CareerPath | null {
   if (!profile.discovery || !profile.chosenPathId) return null;
-  return profile.discovery.paths.find(p => p.id === profile.chosenPathId) ?? null;
+  return pathIndex(profile.discovery).get(profile.chosenPathId) ?? null;
 }
 
 export function getFocus(profile: Profile): string {
@@ -253,31 +271,78 @@ export function getRoadmap(profile: Profile): Roadmap | null {
   return profile.roadmaps[`${profile.chosenPathId}:${getFocus(profile)}`] ?? null;
 }
 
-export function flattenMilestones(roadmap: Roadmap | null) {
+/** A roadmap milestone annotated with its phase. */
+export type FlatMilestone = Roadmap["phases"][number]["milestones"][number] & {
+  phaseTitle: string;
+  phaseIndex: number;
+};
+
+/** Flattened milestone list per roadmap object, so the flatMap runs once. */
+const milestoneCache = new WeakMap<Roadmap, FlatMilestone[]>();
+
+/**
+ * Flatten a roadmap into a single ordered milestone list.
+ *
+ * @param roadmap Roadmap to flatten, or null.
+ * @returns Milestones annotated with their phase title and index.
+ */
+export function flattenMilestones(roadmap: Roadmap | null): FlatMilestone[] {
   if (!roadmap) return [];
-  return roadmap.phases.flatMap((phase, phaseIndex) =>
+  const cached = milestoneCache.get(roadmap);
+  if (cached) return cached;
+  const list = roadmap.phases.flatMap((phase, phaseIndex) =>
     phase.milestones.map(m => ({ ...m, phaseTitle: phase.title, phaseIndex }))
   );
+  milestoneCache.set(roadmap, list);
+  return list;
 }
 
 export function milestoneKey(pathId: string, milestoneId: string) {
   return `${pathId}::${milestoneId}`;
 }
 
-export function getProgress(profile: Profile) {
+export type Progress = {
+  total: number;
+  done: number;
+  xp: number;
+  percent: number;
+};
+
+/** Progress per profile object: profiles are immutable, so a cache is safe. */
+const progressCache = new WeakMap<Profile, Progress>();
+
+/**
+ * Count completed milestones and XP for the chosen roadmap.
+ *
+ * Each milestone key is looked up once in the `completed` record (O(1) per
+ * key), so the whole pass is O(n) in the number of milestones and cached per
+ * profile object.
+ *
+ * @param profile Current profile.
+ * @returns Totals, completed count and percentage.
+ */
+export function getProgress(profile: Profile): Progress {
+  const cached = progressCache.get(profile);
+  if (cached) return cached;
   const roadmap = getRoadmap(profile);
   const milestones = flattenMilestones(roadmap);
   const pathId = profile.chosenPathId ?? "";
-  const done = milestones.filter(m => profile.completed[milestoneKey(pathId, m.id)]).length;
-  const xp = milestones
-    .filter(m => profile.completed[milestoneKey(pathId, m.id)])
-    .reduce((sum, m) => sum + (m.points || 0), 0);
-  return {
+  let done = 0;
+  let xp = 0;
+  for (const milestone of milestones) {
+    if (profile.completed[milestoneKey(pathId, milestone.id)]) {
+      done += 1;
+      xp += milestone.points || 0;
+    }
+  }
+  const progress: Progress = {
     total: milestones.length,
     done,
     xp,
     percent: milestones.length ? Math.round((done / milestones.length) * 100) : 0,
   };
+  progressCache.set(profile, progress);
+  return progress;
 }
 
 const XP_PER_LEVEL = 150;

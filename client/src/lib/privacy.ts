@@ -51,6 +51,18 @@ function subscribe(callback: () => void): () => void {
 }
 
 /**
+ * Mask a display name: keep the first letter and hide the rest.
+ *
+ * @param name Student name as typed.
+ * @returns Masked name such as `A•••`, or "Student" when empty.
+ */
+export function maskDisplayName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return "Student";
+  return `${trimmed.slice(0, 1).toUpperCase()}•••`;
+}
+
+/**
  * React hook exposing the PII masking preference.
  *
  * @returns A tuple of the current value and a setter.

@@ -18,6 +18,7 @@ CareerOS turns ten quick answers into a personal, step-by-step plan:
 | **Discover** | Ten questions, one at a time, with a progress ring and big tap targets — plus one open "in your own words" question. Results show an animated radar of six strengths and three career paths (one emerging) with a counting match %, a "why this fits you" that quotes their answers, and the stream to pick after Class 10 (MPC, BiPC, MEC, CEC, HEC, diploma…). |
 | **Roadmap** | A vertical timeline for the chosen path: this month's skills, a starter project, certifications, short- and long-term (1–5 year) milestones and an alternative pathway. Every milestone is a checkbox worth XP; ticking one fires confetti, updates a glowing progress bar and a level badge, and asks the agent for the next step. "Regenerate with a focus" rebuilds the plan (projects, earn sooner, best college, deeper studies, startup). |
 | **This week** | An AI career-agent dashboard: three learning tasks, one project step and one hackathon/competition to explore, each with a short reason tied to the profile. Includes a streak counter, a weekly progress ring and a motivational line; when everything is ticked the agent suggests what's next. |
+| **Profile** | A shareable professional-identity summary: readiness, level, streak, completed milestones and a copyable résumé paragraph, with a privacy switch that masks the student's name and contact details. |
 | **Ask agent** | A chat with bubbles, suggested question chips and a typing animation that streams the reply. The agent answers using the saved answers, chosen path and progress — it suggests, the student decides. |
 
 Also included: light/dark toggle, bottom tab bar on mobile, side navigation on desktop, skeleton + "AI is thinking" states, friendly retry cards, and a README-style About page inside the app.
@@ -97,7 +98,7 @@ Midnight-aurora dark theme by default: deep navy-to-violet gradient background, 
 
 ## Performance
 
-Routes are code-split with `React.lazy`, so the Welcome page loads roughly 170 kB of application code instead of the whole app. Vendor code is split into cacheable chunks (React, Framer Motion, Radix, icons, charts), keeping every chunk under 350 kB. Profile writes are debounced, sidebar progress/level/streak values are memoised, and list callbacks are stable so ticking a milestone only re-renders the affected row.
+Routes are code-split with `React.lazy`, so the Welcome page loads roughly 170 kB of application code instead of the whole app. Vendor code is split into cacheable chunks (React, Framer Motion, Radix, icons, charts), keeping every chunk under 350 kB. Profile writes are debounced by 300 ms, sidebar progress/level/streak values are memoised, and the shell components are wrapped in `React.memo`. The store keeps O(1) lookups: completed milestones are read from a keyed record, weekly tasks and active days are checked through `Set`s, and chosen paths come from a per-discovery `Map`. Flattened milestones, progress and readiness are cached per immutable profile object in `WeakMap`s, so re-renders after a checkbox click do no repeated work. A benchmark test asserts that 1,000 readiness evaluations on distinct profiles finish in under 50 ms.
 
 ## Commands
 
@@ -105,7 +106,7 @@ Routes are code-split with `React.lazy`, so the Welcome page loads roughly 170 k
 pnpm install
 pnpm dev      # development server on :3000
 pnpm check    # TypeScript, zero errors
-pnpm test     # Vitest: 66 tests across scoring, security, a11y and flow
+pnpm test     # Vitest: 68 tests across scoring, security, a11y and flow
 pnpm build    # production build
 npx tsx server/scripts/warmDemo.ts   # regenerate the demo cache with Gemini
 ```
@@ -116,8 +117,8 @@ Vitest runs in two projects: client tests in **jsdom** and server tests in **nod
 
 | File | Tests | Covers |
 | --- | --- | --- |
-| `tests/scoring.test.ts` | 12 | readiness weights, level thresholds, next-action selection, consistency window |
-| `tests/security.test.ts` | 30 | sanitisation, URL validation, injection patterns, PII masking, checksum stability, audit log bounds, privacy switch |
+| `tests/scoring.test.ts` | 13 | readiness weights, next-action selection, consistency window, 1,000-evaluation benchmark |
+| `tests/security.test.ts` | 31 | sanitisation, URL validation, injection patterns, PII masking, checksum stability, audit log bounds, privacy switch, name masking |
 | `tests/accessibility.test.tsx` | 8 | skip link, landmarks, `aria-current`, mobile menu escape, live regions |
 | `tests/ecosystem-flow.test.tsx` | 8 | profile persistence, checksum tamper detection, demo seeding, cross-pillar recalculation |
 | `server/*.test.ts` | 8 | tRPC auth and platform session binding |

@@ -1,5 +1,6 @@
 import {
   isPiiMaskingEnabled,
+  maskDisplayName,
   setPiiMaskingEnabled,
   PII_MASKING_KEY,
 } from "@/lib/privacy";
@@ -183,5 +184,10 @@ describe("privacy preferences", () => {
     expect(isPiiMaskingEnabled()).toBe(true);
     setPiiMaskingEnabled(false);
     expect(isPiiMaskingEnabled()).toBe(false);
+  });
+
+  it("masks a display name down to its first initial", () => {
+    expect(maskDisplayName("Asha Verma")).toBe("A•••");
+    expect(maskDisplayName("  ")).toBe("Student");
   });
 });

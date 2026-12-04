@@ -15,6 +15,7 @@ const Discover = lazy(() => import("./pages/Discover"));
 const Roadmap = lazy(() => import("./pages/Roadmap"));
 const Week = lazy(() => import("./pages/Week"));
 const Agent = lazy(() => import("./pages/Agent"));
+const ProfilePage = lazy(() => import("./pages/Profile"));
 const About = lazy(() => import("./pages/About"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -27,6 +28,7 @@ function Router() {
         <Route path="/roadmap" component={Roadmap} />
         <Route path="/week" component={Week} />
         <Route path="/agent" component={Agent} />
+        <Route path="/profile" component={ProfilePage} />
         <Route path="/about" component={About} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />

@@ -92,3 +92,19 @@ describe("readiness scoring", () => {
     expect(stats.activeThisWeek).toBe(3);
   });
 });
+
+describe("scoring performance", () => {
+  it("computes 1,000 readiness evaluations in under 50 ms", () => {
+    // Distinct profile objects so the per-profile cache cannot mask the work.
+    const profiles = Array.from({ length: 1000 }, (_, index) =>
+      profileWithPath({
+        completed: index % 2 ? { "tech::m1": true } : {},
+        activeDays: [`2026-01-${String((index % 28) + 1).padStart(2, "0")}`],
+      })
+    );
+    const started = performance.now();
+    for (const profile of profiles) computeReadiness(profile);
+    const elapsed = performance.now() - started;
+    expect(elapsed).toBeLessThan(50);
+  });
+});
